@@ -57,7 +57,11 @@
   input, textarea{ -webkit-user-select:text; user-select:text; }
   button, .ext-btn, .box.goal, .theme-toggle{ cursor:pointer; -webkit-touch-callout:none; }
   .wrap{max-width:920px; margin:0 auto; padding:18px 14px 60px;}
-  header{text-align:center; padding:18px 0 6px; position:relative;}
+  header{text-align:center; padding:6px 0 6px; position:relative;}
+  .header-top-row{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:0 0 12px;
+  }
   header h1{
     margin:0; font-family:'Poppins', sans-serif; font-size:28px; font-weight:900;
     letter-spacing:.5px; background:linear-gradient(90deg, var(--text), var(--accent2));
@@ -375,11 +379,19 @@
   .sr-item span{flex:1;}
   .sr-item.done span{opacity:.5; text-decoration:line-through;}
 
+  .section-label{
+    font-size:12px; font-weight:800; color:var(--accent2); text-transform:uppercase;
+    letter-spacing:.6px; margin:20px 0 10px; padding-top:16px; border-top:1px solid var(--border);
+    display:flex; align-items:center; gap:6px;
+  }
+  .day-sheet > .section-label:first-of-type{ border-top:none; padding-top:0; }
+
   /* ===== vault (hard words) ===== */
   .vault-head-btn{
-    position:absolute; top:18px; left:14px; background:var(--card); border:1px solid var(--border);
+    position:static; background:var(--card); border:1px solid var(--border);
     border-radius:20px; padding:7px 12px; font-size:11.5px; font-weight:800; color:var(--accent2);
     font-family:inherit; display:flex; align-items:center; gap:5px; box-shadow:var(--shadow);
+    white-space:nowrap; flex-shrink:0;
   }
   .vault-head-btn .vb-badge{
     background:#ff5a5a; color:#fff; border-radius:10px; min-width:17px; height:17px; padding:0 4px;
@@ -434,29 +446,32 @@
 
   /* ===== pomodoro ===== */
   .pomo-bar{
-    display:flex; align-items:center; gap:10px; background:var(--card2); border:1px solid var(--border);
-    border-radius:14px; padding:10px 12px; margin-bottom:12px;
+    display:flex; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card2); border:1px solid var(--border);
+    border-radius:14px; padding:10px 12px; margin-bottom:12px; position:relative;
   }
-  .pomo-time{font-family:'Poppins',sans-serif; font-size:22px; font-weight:900; color:var(--accent2); min-width:68px;}
+  .pomo-time{font-family:'Poppins',sans-serif; font-size:22px; font-weight:900; color:var(--accent2); min-width:68px; flex-shrink:0;}
   .pomo-mode{font-size:10.5px; color:var(--text-dim); font-weight:700;}
-  .pomo-badge{font-size:11.5px; color:var(--text-dim); margin-inline-start:auto;}
-  .pomo-btns{display:flex; gap:6px;}
+  .pomo-badge{font-size:11.5px; color:var(--text-dim); margin-inline-start:auto; flex-shrink:0;}
+  .pomo-btns{display:flex; gap:6px; flex-shrink:0;}
   .pomo-btns button{
     border:none; border-radius:10px; padding:7px 10px; font-size:12px; font-weight:800;
     font-family:inherit; background:var(--accent-soft); color:var(--accent2);
   }
   .pomo-btns button.pomo-switch{background:none; color:var(--text-dim); border:1px solid var(--border);}
-  .pomo-bar{position:relative; overflow:hidden;}
+  /* duration picker (focus length + break length): opens as its own full-width block below the
+     timer, so it can never slide over and hide the countdown; each row scrolls horizontally on its
+     own if it's still tight for the screen */
   .pomo-breaks{
-    position:absolute; top:0; bottom:0; right:0; display:flex; align-items:center; gap:6px; padding:0 10px 0 14px;
-    background:var(--card2); border-left:1px solid var(--border); box-shadow:-10px 0 14px rgba(0,0,0,.28);
-    transform:translateX(105%); visibility:hidden; transition:transform .28s ease, visibility 0s .28s;
+    display:none; flex-direction:column; gap:8px; width:100%; margin-top:4px; padding-top:10px;
+    border-top:1px solid var(--border);
   }
-  .pomo-breaks.open{transform:translateX(0); visibility:visible; transition:transform .28s ease, visibility 0s;}
+  .pomo-breaks.open{display:flex;}
+  .pomo-len-group{display:flex; align-items:center; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  .pomo-len-label{font-size:11px; color:var(--text-dim); font-weight:800; flex-shrink:0; min-width:48px;}
   .pomo-breaks button{border:1px solid var(--border); background:var(--accent-soft); color:var(--accent2); border-radius:10px;
-    min-width:34px; padding:7px 6px; font-size:12px; font-weight:800; font-family:inherit;}
+    min-width:34px; padding:7px 6px; font-size:12px; font-weight:800; font-family:inherit; flex-shrink:0;}
   .pomo-breaks button.on{background:var(--accent2); color:#06231f;}
-  .pomo-breaks button.ghost{background:none; color:var(--text-dim);}
+  .pomo-breaks button.ghost{background:none; color:var(--text-dim); flex-shrink:0; margin-inline-start:auto;}
 
   /* ===== burndown card shell (now hosts the PnL trading-terminal chart) ===== */
   .burndown-card{
@@ -605,8 +620,10 @@
 <body>
 <div class="wrap">
   <header>
-    <button class="vault-head-btn" id="vaultHeadBtn" type="button">🗂️ بنك الغلطات<span class="vb-badge" id="vaultBadge">0</span></button>
-    <button class="vault-head-btn" id="settingsHeadBtn" type="button" style="left:auto; right:14px;">⚙️ الإعدادات</button>
+    <div class="header-top-row">
+      <button class="vault-head-btn" id="vaultHeadBtn" type="button">🗂️ بنك الغلطات<span class="vb-badge" id="vaultBadge">0</span></button>
+      <button class="vault-head-btn" id="settingsHeadBtn" type="button">⚙️ الإعدادات</button>
+    </div>
     <h1>German Journey 🇩🇪</h1>
     <div class="sub">No Study No Future</div>
   </header>
@@ -644,6 +661,7 @@
     <div class="momentum-track"><div class="momentum-fill" id="momentumFill" style="width:0%"></div></div>
   </div>
 
+  <div class="section-label" style="border-top:none; padding-top:0; margin-top:16px; justify-content:center;">🎯 السرعة الأسبوعية</div>
   <div class="gear-card">
     <div class="gear-pill" id="gearPill">
       <button type="button" class="gear-btn" data-gear="slow">🐢 هادي<br><bdi>(2 في الأسبوع)</bdi></button>
@@ -658,6 +676,7 @@
     <div id="srList"></div>
   </div>
 
+  <div class="section-label" style="justify-content:center;">📅 التقويم</div>
   <div class="months" id="monthsWrap" dir="ltr"></div>
 
   <div class="burndown-card" id="burndownCard">
@@ -794,6 +813,7 @@
       </select>
     </div>
 
+    <div class="section-label">⏱️ Pomodoro Timer</div>
     <div class="pomo-bar">
       <div>
         <div class="pomo-time" id="pomoTime">25:00</div>
@@ -806,17 +826,28 @@
       </div>
       <div class="pomo-badge" id="pomoBadge">🍅 0/3</div>
       <div class="pomo-breaks" id="pomoBreaks">
-        <button type="button" class="ghost" id="pomoBreaksClose" aria-label="close">✕</button>
-        <button type="button" data-min="5">5</button>
-        <button type="button" data-min="10">10</button>
-        <button type="button" data-min="15">15</button>
-        <button type="button" data-min="20">20</button>
-        <button type="button" class="ghost" id="pomoBackFocus">🍅</button>
+        <div class="pomo-len-group">
+          <span class="pomo-len-label">⏱️ Focus</span>
+          <button type="button" data-focusmin="25">25</button>
+          <button type="button" data-focusmin="30">30</button>
+          <button type="button" data-focusmin="40">40</button>
+          <button type="button" data-focusmin="45">45</button>
+          <button type="button" class="ghost" id="pomoBreaksClose" aria-label="close">✕</button>
+        </div>
+        <div class="pomo-len-group">
+          <span class="pomo-len-label">☕ Break</span>
+          <button type="button" data-min="5">5</button>
+          <button type="button" data-min="10">10</button>
+          <button type="button" data-min="15">15</button>
+          <button type="button" data-min="20">20</button>
+          <button type="button" class="ghost" id="pomoBackFocus">🍅</button>
+        </div>
       </div>
     </div>
 
     <div id="daySrSection"></div>
 
+    <div class="section-label">✅ Tasks</div>
     <div class="task-list" id="taskList"></div>
 
     <div class="swipe-hint">اسحب المهمة لليمين للتعديل، ولليسار للمسح</div>
@@ -832,6 +863,7 @@
       <input type="checkbox" id="lowEnergyToggle">
     </label>
 
+    <div class="section-label">📊 Daily Log</div>
     <div class="day-hours-row">
       <div class="field">
         <label>Hours studied this day</label>
@@ -2319,16 +2351,18 @@
     if(isToday){
       const yesterday = addDays(todayDate(), -1);
       const yKey = fmt(yesterday);
-      if(yesterday >= START_DATE && getDayInfo(yesterday).mode !== 'rest' && !isDayComplete(yesterday) && !state.recoveredDays[yKey]){
+      // only offer the rollover when yesterday actually has unchecked tasks waiting — a day that's
+      // "incomplete" purely because its hours weren't logged (but every box is ticked) has nothing
+      // to carry over, so the button used to appear and silently do nothing when tapped.
+      const leftover = getTasks(yesterday).filter(function(t){ return !t.done; });
+      if(yesterday >= START_DATE && getDayInfo(yesterday).mode !== 'rest' && !isDayComplete(yesterday)
+         && !state.recoveredDays[yKey] && leftover.length){
         addBtn('⏭️ رحّل مهمة امبارح للنهاردة', function(){
-          const leftover = getTasks(yesterday).filter(function(t){ return !t.done; });
-          if(leftover.length){
-            const merged = getTasks(currentDayObj).map(x=>({t:x.t, done:x.done})).concat(
-              leftover.map(function(t){ return { t:'(امبارح) ' + t.t, done:false }; })
-            );
-            commit(currentDayObj, merged);
-            renderTaskList();
-          }
+          const merged = getTasks(currentDayObj).map(x=>({t:x.t, done:x.done})).concat(
+            leftover.map(function(t){ return { t:'(امبارح) ' + t.t, done:false }; })
+          );
+          commit(currentDayObj, merged);
+          renderTaskList();
           state.recoveredDays[yKey] = true;
           saveState(state);
           renderCoachCard();
@@ -2520,7 +2554,7 @@
     currentDayKey = fmt(dateObj);
     const info = getDayInfo(dateObj);
     const modeDef = MODES[info.mode] || MODES.free;
-    document.getElementById('dayTitle').textContent = '📅 ' + EN_WEEKDAYS[dateObj.getDay()] + ', ' + EN_MONTHS[dateObj.getMonth()] + ' ' + dateObj.getDate();
+    document.getElementById('dayTitle').textContent = '📅 تفاصيل اليوم';
     document.getElementById('dayModeBadge').textContent = modeDef.icon ? (modeDef.icon + ' ' + modeDef.label) : '';
     document.getElementById('dayNoteText').textContent = info.note || '';
     document.getElementById('dayModeSelect').value = state.modeOverrides[currentDayKey] || '';
@@ -2544,10 +2578,9 @@
     const h = document.getElementById('dayCreditHint');
     if(!counts){ h.innerHTML = ''; return; }
     const lines = [];
-    if(state.settings.requireLectureMin){
-      const req = state.settings.lectureMinutes, m = Math.round((state.logs[currentDayKey] || 0) * 60);
-      lines.push(m >= req ? ('⏱️ ✅ ' + m + ' دقيقة — المدة كملت') : ('⏱️ ' + m + ' من ' + req + ' دقيقة — اليوم مش هيتحسب قبل ما توصل ' + req + ' دقيقة'));
-    }
+    // (the "X من Y دقيقة" readout used to show here; it just confused the field for an
+    // editable box. The requireLectureMin rule below still applies to isDayComplete() as before —
+    // only this line of text was removed.)
     const t = textingPartner(currentDayObj);
     if(t) lines.push((isDayComplete(t) ? '🧠 ✅ ' : '🧠 ') + 'المحاضرة بتتحسب لما تخلص يوم الحفظ (' + t.getDate() + ' ' + AR_MONTHS[t.getMonth()] + ')');
     h.innerHTML = lines.join('<br>');
@@ -2741,8 +2774,21 @@
      the whole time. */
   let pomoTickHandle = null;
   function pomoBreakMin(){ const n = Number(state.pomoBreakMin); return (n >= 1 && n <= 60) ? n : 5; }
-  function pomoDurationMs(mode){ return mode === 'focus' ? 25*60*1000 : pomoBreakMin()*60*1000; }
+  const FOCUS_MIN_OPTIONS = [25, 30, 40, 45];
+  function pomoFocusMin(){ const n = Number(state.pomoFocusMin); return FOCUS_MIN_OPTIONS.includes(n) ? n : 25; }
+  function pomoDurationMs(mode){ return mode === 'focus' ? pomoFocusMin()*60*1000 : pomoBreakMin()*60*1000; }
   function pomoBadgeFor(dateObj){ return (state.pomodoro[fmt(dateObj)] || {focusCount:0}).focusCount; }
+  /* the daily target adapts to whichever focus length is picked, so "x/N" always means something
+     real: N = however many sessions of the chosen length it takes to cover the lecture-minutes goal */
+  function pomoTargetSessions(){
+    const req = (state.settings && state.settings.lectureMinutes) ? state.settings.lectureMinutes : 75;
+    return Math.max(1, Math.ceil(req / pomoFocusMin()));
+  }
+  function pomoBadgeText(count){ return '🍅 ' + count + '/' + pomoTargetSessions(); }
+  function pomoFormatMMSS(totalSeconds){
+    const mm = Math.floor(totalSeconds / 60), ss = Math.floor(totalSeconds % 60);
+    return String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
+  }
   const APP_TITLE = 'German Journey';
 
   function showCoachToast(msg){
@@ -2762,7 +2808,7 @@
   }
 
   function renderPomoForDay(dateObj){
-    document.getElementById('pomoBadge').textContent = '🍅 ' + pomoBadgeFor(dateObj) + '/3';
+    document.getElementById('pomoBadge').textContent = pomoBadgeText(pomoBadgeFor(dateObj));
     pomoRenderUI();
   }
   function pomoChime(){
@@ -2789,7 +2835,10 @@
     const rec = state.pomodoro[dKey] || { focusCount:0 };
     rec.focusCount = (rec.focusCount || 0) + 1;
     state.pomodoro[dKey] = rec;
-    state.logs[dKey] = Math.round(((state.logs[dKey] || 0) + 0.42) * 100) / 100;
+    // credit the hours this session actually ran for, not a number fixed to the old 25-minute default —
+    // otherwise a 45-minute focus round would log the same time as a 25-minute one
+    const creditedMin = sess.focusMinutes || 25;
+    state.logs[dKey] = Math.round(((state.logs[dKey] || 0) + creditedMin/60) * 100) / 100;
     if(dKey === currentDayKey){
       const hInput = document.getElementById('dayHoursInput');
       if(hInput) hInput.value = state.logs[dKey];
@@ -2798,7 +2847,7 @@
     pomoChime();
     showCoachToast(wasCaughtUpInBackground
       ? '🎉 عاش! الجولة خلصت وأنت شغال واتسجلت أوتوماتيك!'
-      : '🍅 عاش يا كوتش! خلصت أول 25 دقيقة تركيز.. خد 5 دقايق اشرب مية واتحرك شوية وارجع كمل.');
+      : ('🍅 عاش يا كوتش! خلصت ' + creditedMin + ' دقيقة تركيز.. خد 5 دقايق اشرب مية واتحرك شوية وارجع كمل.'));
     state.pomodoroSession = null;
     try{ syncLectureConsumption(new Date(dKey + 'T00:00:00')); }catch(e){}
     saveState(state);
@@ -2807,7 +2856,7 @@
     renderPnlChart();
     if(dKey === currentDayKey){
       const b = document.getElementById('pomoBadge');
-      if(b) b.textContent = '🍅 ' + rec.focusCount + '/3';
+      if(b) b.textContent = pomoBadgeText(rec.focusCount);
       renderCoachCard();
     }
   }
@@ -2831,10 +2880,13 @@
     document.querySelectorAll('#pomoBreaks button[data-min]').forEach(function(b){
       b.classList.toggle('on', Number(b.dataset.min) === pomoBreakMin());
     });
+    document.querySelectorAll('#pomoBreaks button[data-focusmin]').forEach(function(b){
+      b.classList.toggle('on', Number(b.dataset.focusmin) === pomoFocusMin());
+    });
     const timeEl = document.getElementById('pomoTime'), modeEl = document.getElementById('pomoModeLbl'), startBtn = document.getElementById('pomoStartBtn');
     if(!sess){
       if(document.title !== APP_TITLE) document.title = APP_TITLE;
-      if(currentDayKey && timeEl){ timeEl.textContent = '25:00'; modeEl.textContent = 'FOCUS'; startBtn.textContent = '▶️ ابدأ'; }
+      if(currentDayKey && timeEl){ timeEl.textContent = pomoFormatMMSS(pomoFocusMin()*60); modeEl.textContent = 'FOCUS'; startBtn.textContent = '▶️ ابدأ'; }
       return;
     }
     let remainMs;
@@ -2843,8 +2895,7 @@
     } else {
       remainMs = Math.max((sess.remainingSecondsWhenPaused || 0) * 1000, 0);
     }
-    const mm = Math.floor(remainMs / 60000), ss = Math.floor((remainMs % 60000) / 1000);
-    const timeText = String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
+    const timeText = pomoFormatMMSS(Math.floor(remainMs / 1000));
     if(sess.activeDateKey === currentDayKey && timeEl){
       timeEl.textContent = timeText;
       modeEl.textContent = sess.timerMode === 'focus' ? 'FOCUS' : 'BREAK';
@@ -2861,6 +2912,7 @@
         timerStatus: 'running',
         targetEndTimestamp: Date.now() + pomoDurationMs('focus'),
         remainingSecondsWhenPaused: 0,
+        focusMinutes: pomoFocusMin(),
         id: 'pomo_' + Date.now() + '_' + Math.random().toString(36).slice(2)
       };
     } else if(sess.timerStatus !== 'running'){
@@ -2899,6 +2951,7 @@
       timerStatus: 'paused',
       targetEndTimestamp: null,
       remainingSecondsWhenPaused: pomoDurationMs(newMode) / 1000,
+      focusMinutes: newMode === 'focus' ? pomoFocusMin() : undefined,
       id: 'pomo_' + Date.now() + '_' + Math.random().toString(36).slice(2)
     };
     saveState(state);
@@ -2911,6 +2964,14 @@
   document.getElementById('pomoBreaksClose').addEventListener('click', function(e){ e.stopPropagation(); pomoBreaksEl.classList.remove('open'); });
   document.getElementById('pomoBackFocus').addEventListener('click', function(e){
     e.stopPropagation(); pomoSetMode('focus'); pomoBreaksEl.classList.remove('open');
+  });
+  pomoBreaksEl.querySelectorAll('button[data-focusmin]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      state.pomoFocusMin = Number(btn.dataset.focusmin);
+      pomoSetMode('focus'); // starts a paused focus round of the chosen length, press Start to run it
+      pomoBreaksEl.classList.remove('open');
+    });
   });
   pomoBreaksEl.querySelectorAll('button[data-min]').forEach(function(btn){
     btn.addEventListener('click', function(e){
