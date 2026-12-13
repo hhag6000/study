@@ -148,7 +148,9 @@
   .day.rest-day{background:#284d7a; color:#d7e8ff; border-color:#3b6ea5;}
   .day.missed{background:rgba(239,68,68,.28); border-color:rgba(239,68,68,.65); color:#fecaca; font-weight:800;}
   .day.excused{background:rgba(245,158,11,.22); border-color:rgba(245,158,11,.6); color:#fde68a; font-weight:800;}
-  .day .mode-icon{font-size:15px; line-height:1;}
+  .day .mode-icon{font-size:clamp(11px, 3.2vw, 14px); line-height:1;}
+  .day .mode-icon.mode-icon-watching{filter:brightness(0);}
+  .day .day-num{font-size:clamp(9px, 2.5vw, 11px);}
 
   footer{text-align:center; color:var(--text-dim); font-size:11px; margin-top:26px;}
 
@@ -1101,12 +1103,26 @@
         'وقعت امبارح! يوم التاني لو وقع هترجع لنفس دوامة 2022. التعادل اتزق لـ ' + catchup + ' — خش عوض ' + (info.note||md.label) + ' دلوقتي وبلاش مرقعة!',
         'امبارح اتخصم من عمرك ومراجعتك. مفيش دلع النهاردة: افتح ' + (info.note||md.label) + ' وخلصه قبل ما التاني يقع!'
       ];
-    } else if(!done && info.mode !== 'rest' && hour >= 22){
-      sig = 'late-night:' + tK; tone = 'amber';
-      rolePool = ['⏰ اليوم بيخلص'];
+    } else if(hour >= 23 || hour < 8){
+      sig = 'sleep-time:' + tK; tone = 'cyan';
+      rolePool = ['🌙 وقت راحة ونوم'];
       textPool = [
-        'الساعة عدّت 10 بالليل ولسه مدوستش حاجة في ' + (info.note||md.label) + '! لحق نفسك قبل ما اليوم يقلب أحمر، ولو فصلت خالص خدلك ربع ساعة في وضع الـ 15 دقيقة ونام مرتاح.',
-        'يا بطل اليوم فاضل فيه شوية وهيقفل! حرام تضيع السلسلة.. افتح وضع الـ 15 دقيقة خلص 5 كلمات أو ربع ساعة عشان تنام وأنت كسبان.'
+        'الوقت ده للنوم والراحة يا نور.. اقفل الشاشات ونام عشان تصحى الصبح فايق للمذاكرة. معادنا الصبح!',
+        'مفيش مذاكرة بنص الليل.. نام كويس عشان المخ يثبت اللي فات وتصحى تبدأ ' + (info.note||md.label) + ' على رواقة.'
+      ];
+    } else if(!done && info.mode !== 'rest' && hour >= 8 && hour < 11){
+      sig = 'morning-prep:' + tK; tone = 'cyan';
+      rolePool = ['☀️ صباح الخير يا بطل'];
+      textPool = [
+        'صباح الفل يا نور.. افطر واشرب قهوتك وجهز مكتبك، ومعادنا على 11-12 ندخل في ' + (info.note||md.label) + '.',
+        'يوم جديد.. روق كده وافطر كويس، وقدامك ساعة وتبدأ أول جولة في ' + (info.note||md.label) + '!'
+      ];
+    } else if(!done && info.mode !== 'rest' && hour >= 11 && hour < 17){
+      sig = 'prime-time:' + tK; tone = 'green';
+      rolePool = ['⚡ وقت الشغل'];
+      textPool = [
+        'ده وقت المذاكرة الصح! افتح التايمر وابدأ في ' + (info.note||md.label) + ' وركز في الجولة.',
+        'الساعة بتجري وده أنسب وقت تخلص فيه مهمتك (' + (info.note||md.label) + '). يلا ابدأ!'
       ];
     } else if(done){
       sig = 'done:' + streak; tone = 'green';
@@ -1444,8 +1460,25 @@
         rebuildDynamicNotes(); syncLectureConsumption(dObj);
         logText = '📅 اتعدل يوم ' + dk + ' إلى: ' + MODES[parts[2]].label;
       }
-    } else if(action === 'OPEN_TODAY'){
-      closeCoachChat(); openDaySheet(todayDate()); return;
+   } else if(action === 'UI_CONFIG'){
+      const prop = parts[1], val = parts[2];
+      if(!state.uiConfig) state.uiConfig = {};
+      state.uiConfig[prop] = (val === 'true' ? true : (val === 'false' ? false : val));
+      saveState(state);
+      applyDynamicUiConfig();
+      logText = '🎨 تم تعديل إعدادات الواجهة (' + prop + ' = ' + val + ')';
+    } else if(action === 'SET_CSS'){
+      const cssRules = parts.slice(1).join(':').trim();
+      let styleTag = document.getElementById('dynamicCustomCss');
+      if(!styleTag){
+        styleTag = document.createElement('style');
+        styleTag.id = 'dynamicCustomCss';
+        document.head.appendChild(styleTag);
+      }
+      if(!state.uiConfig) state.uiConfig = {};
+      state.uiConfig.customCss = cssRules;
+      saveState(state);
+      logText = '🎨 تم تطبيق التعديل على شكل الصفحة';
     }
 
     if(logText){
@@ -1479,7 +1512,7 @@
       '3) المكافأة العادلة: لو التزم فعلاً وخلص شغله أو رجع في معاده، عامله كويس وقدّره باحترام.\n' +
       '4) قاعدة الجمعة المقدسة: يوم الجمعة إجازة رسمية ممنوع تقرب منه أو تحط فيه مذاكرة لو بتأجل يوم! الاستثناء الوحيد: لو نور قالك صراحةً "خلاص هنذاكر الجمعة" ساعتها بس استخدم [[CMD:SET_FRIDAY_MODE:watching]].\n\n' +
       'حالة التطبيق الآن:\n' +
-      '- اليوم والساعة: ' + tK + ' | ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0') + '\n' +
+      '- اليوم والساعة: ' + tK + ' | ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0') + ' (قاعدة الوقت: من 11 بالليل لـ 8 الصبح وقت نوم مفيش مذاكرة قوله ينام ويرتاح، 8-10 صباح الخير وتجهيز، 11-12 يبدأ الشغل).\n' +
       '- بداية الخطة: ' + state.settings.planStartStr + ' | استهلك تأجيل البداية: ' + state.coachMemory.startGraceUsed + '\n' +
       '- المتراكم: ' + state.lectures.count + ' | البورصة PnL: ' + state.pnl.balance + ' | السلسلة: ' + computeStreak() + ' يوم | الغياب المتتالي: ' + consecutiveMissedDays() + '\n' +
       '- ساعات بدون لمس: ' + hoursInactive + 'س | السرعة: ' + state.speedMode + ' | التعادل: ' + (forecast.catchupDate?fmt(forecast.catchupDate):'—') + ' | مراجعة باقية: ' + (forecast.revisionDaysLeft??'—') + ' يوم\n' +
@@ -1491,7 +1524,9 @@
       '[[CMD:ADD_TASK:نص]], [[CMD:SET_DAY_MODE:watching|texting|review|double|rest]], [[CMD:SET_FRIDAY_MODE:watching|texting|review|double]], ' +
       '[[CMD:SET_DATE_MODE:YYYY-MM-DD:watching|texting|review|double|rest]], [[CMD:SET_BACKLOG:رقم]], ' +
       '[[CMD:ADD_VAULT:كلمة|der/das/die|معنى]], [[CMD:GRANT_PASS]], [[CMD:PENALTY_DAY]], [[CMD:MARK_TODAY_DONE]], ' +
-      '[[CMD:SET_BANNER:نص]], [[CMD:SET_GREETING:نص]], [[CMD:CLEAR_CHAT]], [[CMD:OPEN_TODAY]].'
+      '[[CMD:SET_BANNER:نص]], [[CMD:SET_GREETING:نص]], [[CMD:CLEAR_CHAT]], [[CMD:OPEN_TODAY]], ' +
+      '[[CMD:UI_CONFIG:hideWeekdays:true|false]], [[CMD:UI_CONFIG:iconStyle:black]], [[CMD:SET_CSS:كود_CSS_مباشر_لتعديل_أي_شكل_يطلبه_نور]]. ' +
+      'ممنوع تقول لنور "معنديش تحكم في شكل الصفحة أو الأيقونات" — استخدم أمر UI_CONFIG أو SET_CSS ونفذله تعديل الشكل فوراً بنفسك!'
     );
   }
 
@@ -1779,7 +1814,6 @@
         cb.addEventListener('click',()=>{state.extraDays=0;saveState(state);renderScore();renderMonths();renderPnlChart();});
         note.append(sp,cb); card.appendChild(note);
       }
-      const wh=document.createElement('div'); wh.className='week-head'; WEEK_HEAD.forEach(w=>{const s=document.createElement('div');s.textContent=w;wh.appendChild(s);}); card.appendChild(wh);
       const grid=document.createElement('div'); grid.className='days'; const dC=monthDays(yr,mo);
       function buildCell(dObj){
         const cell=document.createElement('div'); let cls='day';
@@ -1796,7 +1830,7 @@
           else if(hrs>0&&hrs<2) cls+=' l1'; else if(hrs>=2) cls+=' l2';
         }
         cell.className=cls;
-        if(md.icon){ const ic=document.createElement('div'); ic.className='mode-icon'; ic.textContent=md.icon; cell.appendChild(ic); }
+        if(md.icon){ const ic=document.createElement('div'); ic.className='mode-icon mode-icon-'+info.mode; ic.textContent=md.icon; cell.appendChild(ic); }
         const num=document.createElement('div'); num.className='day-num'; num.textContent=dObj.getDate(); cell.appendChild(num);
         cell.title=(md.label?md.label+(info.note?' ('+info.note+')':'')+' — ':'')+k;
         if(!isPre) cell.addEventListener('click',()=>{markActive(); openDaySheet(dObj);});
@@ -1930,7 +1964,7 @@
       if(wasLate) triggerHydrogenAutoCheckin('فتح اليوم متأخر بعد ما عدى معاد الانتظار.');
     }
     const info=getDayInfo(dObj), md=MODES[info.mode]||MODES.free;
-    document.getElementById('dayTitle').textContent='📅 '+dObj.getDate()+' '+AR_MONTHS[dObj.getMonth()]+' ('+EN_WEEKDAYS[dObj.getDay()]+')';
+    document.getElementById('dayTitle').textContent='📅 '+dObj.getDate()+' '+AR_MONTHS[dObj.getMonth()];
     document.getElementById('dayModeBadge').textContent=md.icon?(md.icon+' '+md.label):'';
     document.getElementById('dayNoteText').textContent=info.note||'';
     document.getElementById('dayModeSelect').value=state.modeOverrides[currentDayKey]||'';
@@ -2103,6 +2137,20 @@
   pledgeConfirmBtn.addEventListener('click',()=>{if(pledgeConfirmBtn.disabled)return;try{localStorage.setItem(PLEDGE_KEY,JSON.stringify({name:pledgeSignInput.value.trim(),signedAt:new Date().toISOString()}));}catch(e){}pledgeOverlay.classList.remove('open');});
   try{if(!localStorage.getItem(PLEDGE_KEY))pledgeOverlay.classList.add('open');}catch(e){}
 
+function applyDynamicUiConfig(){
+    if(!state.uiConfig) state.uiConfig = {};
+    if(state.uiConfig.customCss){
+      let styleTag = document.getElementById('dynamicCustomCss');
+      if(!styleTag){ styleTag = document.createElement('style'); styleTag.id = 'dynamicCustomCss'; document.head.appendChild(styleTag); }
+      styleTag.textContent = state.uiConfig.customCss;
+    }
+    if(state.uiConfig.hideWeekdays){
+      document.querySelectorAll('.week-head').forEach(el => el.style.display = 'none');
+    } else {
+      document.querySelectorAll('.week-head').forEach(el => el.style.display = 'grid');
+    }
+  }
+  applyDynamicUiConfig();
   recalcGearOverrides();
   renderScore();
   renderMonths();
