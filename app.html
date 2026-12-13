@@ -1095,9 +1095,7 @@
     return null;
   }
   function lectureCredited(dateObj){
-    if(!isDayComplete(dateObj)) return false;
-    const t = textingPartner(dateObj);
-    return t ? isDayComplete(t) : true;
+    return isDayComplete(dateObj); // a finished watching / ⚡ day clears its lecture right away (no waiting for the Texting day)
   }
   function lectureDeadline(dateObj){ return textingPartner(dateObj) || dateObj; }
   function isOverdue(dateObj){
@@ -1231,6 +1229,22 @@
   /* a scheduled watching/double day that's fully in the past and was never completed counts as
      a missed deadline: its lecture(s) get added back onto the backlog (debt gets worse), once —
      completing it later still clears it normally through syncLectureConsumption */
+  /* a past day that ended without being completed turns red for good — later edits can't turn it green */
+  function lockMissedDays(){
+    if(!state.lockedMissed) state.lockedMissed = {};
+    const today = todayDate();
+    let dirty = false;
+    for(let c = new Date(START_DATE); c < today; c = addDays(c, 1)){
+      const key = fmt(c);
+      if(state.lockedMissed[key]) continue;
+      if(getDayInfo(c).mode === 'rest') continue;
+      if(!isDayComplete(c)){ state.lockedMissed[key] = true; dirty = true; }
+    }
+    if(dirty) saveState(state);
+  }
+  function isLockedMissed(dateObj){
+    return !!(state.lockedMissed && state.lockedMissed[fmt(dateObj)]) && getDayInfo(dateObj).mode !== 'rest';
+  }
   function applyMissedDayPenalties(){
     const today = todayDate();
     let cursor = new Date(START_DATE);
@@ -1287,8 +1301,18 @@
     saveState(state);
   })();
 
+  /* one-time fix: 12 Dec was turned green by mistake — put it back to a missed (red) day */
+  (function(){
+    if(!state.lockedMissed) state.lockedMissed = {};
+    if(state.fixDec12Done) return;
+    const k = '2026-12-12';
+    ['logs','dayDone','lowEnergyComplete','taskLists','dayChecks'].forEach(function(f){ if(state[f]) delete state[f][k]; });
+    state.lockedMissed[k] = true;
+    state.fixDec12Done = true;
+  })();
   resyncAllLectureDays();
   applyMissedDayPenalties();
+  lockMissedDays();
   saveState(state);
 
   function baseExamDate(){
@@ -1446,22 +1470,31 @@
     }
   }
 
-  /* ===== weekly momentum bar (Sat-Fri week, counts completed or streak-saved days) ===== */
+  /* ===== weekly momentum bar (Sat-Fri week) =====
+     a "جلسة" here is a lecture session, not just any active day: a 📺 Watching day is worth 1,
+     an ⚡ Double day is worth 2 (it packs in two lectures' worth of work). Texting/Review/Rest/Free
+     days aren't lecture days so they don't add to the count at all.
+     The target (denominator) is the whole week's plan — Sat..Fri — so it reflects the pace the
+     person picked (balanced = 3 watching days = "3/3" by Friday), and it updates itself the moment
+     a day is turned into Double (3 watching days with one upgraded to Double becomes a 4-target week),
+     because it's always recomputed from each day's current mode. It also resets on its own every
+     Saturday, since `sat` is recalculated from today's date on every call. */
+  function lectureWeight(mode){ return (mode === 'double' || mode === 'watching') ? 1 : 0; } // each watching day and each ⚡ day = 1 session
   function renderMomentum(){
     const today = todayDate();
     const sat = addDays(today, -WEEK_ORDER.indexOf(today.getDay()));
-    let done = 0, workDays = 0;
+    let done = 0, total = 0;
     for(let i=0;i<7;i++){
       const d = addDays(sat, i);
-      if(d > today) continue;
-      const info = getDayInfo(d);
-      if(info.mode === 'rest') continue;
-      workDays++;
-      if(isDayComplete(d)) done++;
+      if(d < START_DATE) continue; // before the tracker even started — shouldn't count as a session owed
+      const w = lectureWeight(getDayInfo(d).mode);
+      if(w === 0) continue; // not a lecture day (texting / review / rest / free) — skip entirely
+      total += w;
+      if(isDayComplete(d)) done += w; // counts any finished day of this week, even one logged ahead of today
     }
-    const total = Math.max(workDays, 1);
-    document.getElementById('momentumLbl').textContent = done + '/' + total + ' جلسات الأسبوع ده';
-    document.getElementById('momentumFill').style.width = Math.min(100, Math.round(done/total*100)) + '%';
+    const totalSafe = Math.max(total, 1);
+    document.getElementById('momentumLbl').textContent = done + '/' + totalSafe + ' جلسات الأسبوع ده';
+    document.getElementById('momentumFill').style.width = Math.min(100, Math.round(done/totalSafe*100)) + '%';
   }
 
 
@@ -1775,6 +1808,7 @@
       if(dateObj < START_DATE) return false;
       const info = getDayInfo(dateObj);
       if(info.mode === 'rest') return true;
+      if(isLockedMissed(dateObj)) return false;
       return isDayComplete(dateObj);
     }
     let cursor = todayDate();
@@ -1968,6 +2002,7 @@
   });
 
   function renderMonths(){
+    lockMissedDays();
     const wrap = document.getElementById('monthsWrap');
     wrap.innerHTML = '';
     const today = todayDate();
@@ -2037,9 +2072,12 @@
         if(dObj > today) cls += ' future';
         if(isToday) cls += ' today';
 
-        const complete = isDayComplete(dObj);
+        const locked = isLockedMissed(dObj);
+        const complete = isDayComplete(dObj) && !locked;
         if(info.mode === 'rest'){
           cls += ' rest-day';
+        } else if(locked){
+          cls += ' missed';
         } else if(state.lowEnergyComplete[key]){
           cls += ' shield';
         } else if(complete){
