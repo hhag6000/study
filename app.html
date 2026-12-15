@@ -125,7 +125,6 @@
   .month-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
   .month-head .name{font-size:15px; font-weight:800;}
   .month-head .name .badge{font-size:10px; margin-left:6px; background:var(--accent-soft); color:var(--accent2); padding:3px 9px; border-radius:20px; vertical-align:middle; font-weight:700;}
-  .week-head{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:5px; text-align:center; font-size:10px; color:var(--text-dim); font-weight:700;}
   .ext-btn{background:var(--card2); color:var(--accent2); border:1px solid var(--border); border-radius:20px; padding:7px 14px; font-size:12px; font-weight:800; font-family:inherit;}
   .ext-note{font-size:10px; color:var(--accent2); margin:4px 0 8px; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:8px;}
   .ext-clear{background:none; border:1px solid var(--border); color:var(--text-dim); border-radius:14px; padding:3px 10px; font-size:10px; font-weight:800; font-family:inherit;}
@@ -177,7 +176,7 @@
   .sheet .btn-cancel{color:var(--text-dim); background:var(--card2); border:1px solid var(--border) !important;}
   .sheet .hint{font-size:11px; color:var(--text-dim); text-align:center; margin-top:8px;}
 
-  /* ===== Hydrogen Live Coach Chat Modal ===== */
+  /* ===== Dual Chat Modal ===== */
   .chat-sheet{display:flex; flex-direction:column; height:86vh; max-height:700px; padding:14px !important; overflow:hidden !important; direction:rtl; transition:max-width .25s ease;}
   .chat-sheet.split{max-width:880px !important;}
   .chat-tabs{display:flex; gap:6px; margin-top:8px; flex-shrink:0;}
@@ -207,6 +206,7 @@
   .chat-msg.user{align-self:flex-end; background:linear-gradient(135deg, var(--accent), var(--accent2)); color:var(--btn-text); font-weight:700; border-bottom-left-radius:4px;}
   .chat-msg.sys{align-self:center; background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.35); color:#34d399; font-size:11.5px; font-weight:800; text-align:center; padding:6px 12px;}
   .chat-msg.sys.warn{background:rgba(239,68,68,.12); border-color:rgba(239,68,68,.4); color:#fca5a5;}
+  .chat-retry-btn{align-self:center; border:1px solid var(--accent2); background:var(--accent-soft); color:var(--accent2); border-radius:12px; padding:7px 14px; font-size:12px; font-weight:800; font-family:inherit; margin-top:4px;}
   .chat-chips{display:flex; gap:6px; overflow-x:auto; padding:6px 0 8px; -webkit-overflow-scrolling:touch; flex-shrink:0;}
   .chat-chip{border:1px solid var(--border); background:var(--card2); color:var(--accent2); border-radius:16px; padding:6px 11px; font-size:11.5px; font-weight:700; font-family:inherit; white-space:nowrap; flex-shrink:0;}
   .chat-input-row{display:flex; gap:7px; padding-top:8px; border-top:1px solid var(--border); flex-shrink:0;}
@@ -453,7 +453,7 @@
     </div>
   </div>
 
-  <footer>Keep it running every day 💪 — data & key stay only on your device</footer>
+  <footer>Keep it running every day 💪 — data & keys stay only on your device</footer>
 </div>
 
 <!-- Live Hydrogen Dual Coach Chat Modal -->
@@ -464,7 +464,11 @@
         <div class="coach-orb" id="chatHeadOrb"></div>
         <div>
           <div class="chat-head-title">🎖️ الكوتش والمذاكرة</div>
-          <div class="chat-head-sub" id="chatEngineMode">Gemini 4 Hydrogen • متصل</div>
+          <div class="chat-head-sub" id="chatEngineMode">متصل</div>
+          <select id="chatModelSelect" style="margin-top:4px;background:var(--card2);color:var(--accent2);border:1px solid var(--border);border-radius:8px;padding:3px 6px;font-size:11px;font-weight:700;font-family:inherit;">
+            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+          </select>
         </div>
       </div>
       <div style="display:flex;gap:6px;">
@@ -495,13 +499,13 @@
         </div>
         <div class="chat-messages" id="chatMessagesCoach"></div>
         <div class="chat-chips" id="chatChipsCoach">
-          <button type="button" class="chat-chip" data-msg="هنام النهاردة وهبدأ بكرة الصبح">هنام وأبدأ بكرة</button>
-          <button type="button" class="chat-chip" data-msg="رايح مشوار وراجع كمان ساعتين">رايح مشوار وراجع</button>
           <button type="button" class="chat-chip" data-msg="هعمل إيه النهاردة؟">مهمة النهاردة</button>
+          <button type="button" class="chat-chip" data-msg="رايح مشوار وراجع كمان ساعتين">رايح مشوار وراجع</button>
           <button type="button" class="chat-chip" data-msg="ظبطلي سرعة الجدول">ظبط الجدول</button>
+          <button type="button" class="chat-chip" data-msg="عدّل في الكود وغير شكل الصفحة">تعديل على الملف</button>
         </div>
         <div class="chat-input-row">
-          <input type="text" id="chatInputCoach" placeholder="كلم الكوتش في الجدول..." dir="rtl">
+          <input type="text" id="chatInputCoach" placeholder="كلم الكوتش دغري..." dir="rtl">
           <button type="button" class="chat-send-btn" id="chatSendCoachBtn">إرسال</button>
         </div>
       </div>
@@ -517,7 +521,6 @@
           <button type="button" class="chat-chip" data-msg="اشرحلي قاعدة الـ Dativ بأمثلة سهلة بالمصري">اشرحلي Dativ</button>
           <button type="button" class="chat-chip" data-msg="اديني سؤال إيميل أجاوب عليه وصححهولي">تدريب إيميل</button>
           <button type="button" class="chat-chip" data-msg="اختبرني في 5 كلمات من المنهج">اختبرني كلمات</button>
-          <button type="button" class="chat-chip" data-msg="اعملّي خريطة مراجعة لكتاب الـ 160 صفحة">مراجعة الكتاب</button>
         </div>
         <div class="chat-input-row">
           <input type="text" id="chatInputStudy" placeholder="اسأل في الألماني والشرح..." dir="rtl">
@@ -553,18 +556,35 @@
   <div class="sheet">
     <h3>⚙️ الإعدادات</h3>
     <div class="field">
-      <label>🔑 Gemini API Key (يتحفظ في متصفحك فقط — غير مرفوع على GitHub)</label>
+      <label>🔑 Gemini API Key (يتحفظ في متصفحك فقط)</label>
       <input type="password" id="setGeminiKey" placeholder="AIza...">
     </div>
     <div class="field">
-      <label>🧠 مستوى تفكير Hydrogen</label>
-      <select id="setThinkLevel">
-        <option value="MEDIUM">MEDIUM (متوازن وذكي - الأنسب)</option>
-        <option value="LOW">LOW (أسرع في الرد)</option>
-        <option value="HIGH">HIGH (تفكير عميق)</option>
+      <label>🤖 الموديل المختار</label>
+      <select id="setAiModel">
+        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+        <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
       </select>
     </div>
-    <div class="field"><label>عدد محاضرات المنهج الكلي</label><input type="number" min="1" step="1" inputmode="numeric" id="setTotalSyllabus" placeholder="28"></div>
+    <div class="field">
+      <label>🧠 مستوى تفكير الموديل (LOW أسرع ومايعلقش)</label>
+      <select id="setThinkLevel">
+        <option value="LOW">LOW (سريع جداً - الأنسب للشات)</option>
+        <option value="MEDIUM">MEDIUM (متوازن وأعمق)</option>
+        <option value="HIGH">HIGH (تفكير طويل)</option>
+      </select>
+    </div>
+    <div class="section-label">🐙 ربط GitHub (للتعديل المباشر على الملف)</div>
+    <div class="field"><label>اسم الريبو (مثال: username/german-app)</label><input type="text" id="setGhRepo" placeholder="username/repo"></div>
+    <div class="field"><label>مسار الملف في الريبو (مثال: index.html)</label><input type="text" id="setGhPath" placeholder="index.html"></div>
+    <div class="field"><label>GitHub Token (PAT - يتحفظ في جهازك فقط)</label><input type="password" id="setGhToken" placeholder="ghp_... أو github_pat_..."></div>
+
+<div class="section-label">🌙 ميعاد نومك (عشان الكوتش ميبعتلكش وقت نومك)</div>
+    <div class="day-hours-row" style="margin-bottom:10px;">
+      <div class="field"><label>بتنام الساعة</label><select id="setSleepStart"></select></div>
+      <div class="field"><label>بتصحى الساعة</label><select id="setSleepEnd"></select></div>
+    </div>
+    <div class="section-label">📚 المنهج والجدول</div>    <div class="field"><label>عدد محاضرات المنهج الكلي</label><input type="number" min="1" step="1" inputmode="numeric" id="setTotalSyllabus" placeholder="28"></div>
     <div class="field"><label>الرصيد الابتدائي للمتراكم</label><input type="number" min="0" step="1" inputmode="numeric" id="setInitialBacklog" placeholder="13"></div>
     <div class="field"><label>تاريخ الامتحان (YYYY-MM-DD)</label><input type="text" inputmode="numeric" id="setExamDate" placeholder="2027-06-30"></div>
     <div class="field">
@@ -702,7 +722,6 @@
   const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   const EN_WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const WEEK_ORDER = [6,0,1,2,3,4,5];
-  const WEEK_HEAD = ['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
 
   const MODES = {
     watching:{ icon:'📺', label:'Watching', tasks:['مشاهدة فيديو المحاضرة (1.25x) مع الملزمة','تلخيص القواعد بأسلوبك بالمصري'] },
@@ -775,7 +794,13 @@
     if(typeof s.settings.requireLectureMin!=='boolean') s.settings.requireLectureMin=false;
     if(typeof s.settings.lectureMinutes!=='number'||s.settings.lectureMinutes<1) s.settings.lectureMinutes=60;
     if(typeof s.settings.geminiKey!=='string') s.settings.geminiKey='';
-    if(typeof s.settings.thinkingLevel!=='string') s.settings.thinkingLevel='MEDIUM';
+    if(typeof s.settings.thinkingLevel!=='string') s.settings.thinkingLevel='LOW';
+      if(typeof s.settings.aiModel!=='string') s.settings.aiModel='gemini-4-hydrogen';
+    if(typeof s.settings.ghRepo!=='string') s.settings.ghRepo='';
+    if(typeof s.settings.ghPath!=='string') s.settings.ghPath='index.html';
+    if(typeof s.settings.ghToken!=='string') s.settings.ghToken='';
+    if(typeof s.settings.sleepStart!=='number') s.settings.sleepStart=2; // 2 الفجر
+    if(typeof s.settings.sleepEnd!=='number') s.settings.sleepEnd=10;  // 10 الصبح
 
     if(!s.lectures) s.lectures={count:s.settings.initialBacklog, weekdays:[s.settings.dropDay], lastAuto:{}, badge:{}};
     if(!Array.isArray(s.lectures.weekdays)) s.lectures.weekdays=[s.settings.dropDay];
@@ -785,12 +810,9 @@
     if(typeof s.lectures.surplusCompleted!=='number') s.lectures.surplusCompleted=0;
     if(!s.lectures.penalizedDays) s.lectures.penalizedDays={};
 
-    if(!s.v3CleanAuditDone){
-      Object.keys(s.lectures.penalizedDays||{}).forEach(k=>{ const pv=Number(s.lectures.penalizedDays[k])||0; if(pv>0) s.lectures.count=Math.max(0,s.lectures.count-pv); });
-      s.lectures.penalizedDays={}; s.lockedMissed={}; s.settings.requireLectureMin=false; s.settings.lectureMinutes=60;
-      s.balanceEvents=(s.balanceEvents||[]).filter(ev=>ev&&ev.date>='2026-12-13');
-      if(s.lectures.lastAuto['2026-12-10']){ delete s.lectures.lastAuto['2026-12-10']; s.lectures.count=Math.max(0,s.lectures.count-1); }
-      s.v3CleanAuditDone=true;
+    if(!s.v4FixDone){
+      if(s.settings.thinkingLevel === 'MEDIUM' || !s.settings.thinkingLevel) s.settings.thinkingLevel = 'LOW';
+      s.v4FixDone = true;
     }
 
     if(!Array.isArray(s.balanceEvents)) s.balanceEvents=[];
@@ -817,9 +839,10 @@
     if(!s.lowEnergyComplete) s.lowEnergyComplete={};
     if(!s.recoveredDays) s.recoveredDays={};
     if(!s.excusedDays) s.excusedDays={};
+    if(!s.uiConfig) s.uiConfig={};
 
-    if(!s.coachMemory) s.coachMemory={startGraceUsed:false, promisedTomorrow:false, lastAutoCheckinAt:0, lastWaitCheckAt:0};
-    if(!s.coachChat||!Array.isArray(s.coachChat.messages)) s.coachChat={messages:[]};
+    if(!s.coachMemory) s.coachMemory={startGraceUsed:false, promisedTomorrow:false, lastAutoCheckinAt:0};
+    if(!s.coachChat||!Array.isArray(s.coachChat.messages)) s.coachChat={messages:[], customGreeting:''};
     if(!s.studyChat||!Array.isArray(s.studyChat.messages)) s.studyChat={messages:[]};
     if(!s.dailyBanner) s.dailyBanner={dateKey:'', sig:'', role:'', text:'', tone:'', customByAi:false};
     if(!s.waitMode) s.waitMode={active:false, startedAt:0, returnAt:0, reason:'', lateNotified:false};
@@ -1035,7 +1058,7 @@
     let st=0; while(cur>=ps){ if(dc(cur)){st++;cur=addDays(cur,-1);} else break; } return st;
   }
 
-  /* ===== Number Animation & Persistent Natural Outside Coach ===== */
+  /* ===== Number Animation & Unified Natural Outside Coach ===== */
   const REDUCE_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function animateCount(el, targetNum, formatFn){
     formatFn=formatFn||(n=>String(n)); const prev=parseFloat(el.dataset.animVal);
@@ -1049,116 +1072,92 @@
     markActive(); if(currentDayKey===k){ const tg=document.getElementById('lowEnergyToggle'); if(tg)tg.checked=flag; renderTaskList(); }
     renderScore(); renderMonths(); renderPnlChart();
   }
+  function isActivelyStudyingNow(){ const s=state.pomodoroSession; return !!(s && s.timerStatus==='running'); }
 
-  function isActivelyStudyingNow(){
-    const s = state.pomodoroSession;
-    return !!(s && s.timerStatus === 'running');
-  }
-
-  /* Generates natural, conversational Egyptian lines (non-robotic) & persists them per day+status in localStorage
-     so closing/reopening the app on the same day keeps the exact same banner message instead of jumping every refresh! */
   function getDailyBannerData(forecast){
     const streak=computeStreak(), missed=consecutiveMissedDays();
     const catchup=forecast.catchupDate?arDate(forecast.catchupDate):'بعد الامتحان';
-    const revDays=forecast.revisionDaysLeft!==null?forecast.revisionDaysLeft:'—';
     const pace=Math.round(forecast.rate*10)/10;
     const today=todayDate(), tK=fmt(today), ps=planStartDate(), info=getDayInfo(today), md=MODES[info.mode]||MODES.free;
     const done=isDayComplete(today), hour=new Date().getHours(), activeNow=isActivelyStudyingNow();
     const wm=state.waitMode;
 
-    // Wait Mode overrides normal banner dynamically
     if(wm && wm.active){
-      const late = Date.now() > wm.returnAt;
-      if(late){
-        return { sig:'wait-late:'+wm.returnAt, tone:'red', role:'🚨 فينك يا بطل؟ المعاد عدى!', text:'أنت قولتلي هترجع تذاكر بعد (' + (wm.reason||'المشوار') + ') والمعاد خلص من بدري! مش ده الاتفاق يا نور.. افتح التايمر حالاً أو كلمني قولي الدنيا وقفت فين!' };
-      }
-      return { sig:'wait-active:'+wm.returnAt, tone:'wait', role:'⏳ وضع الانتظار — مستنيك ترجع', text:'تمام يا صاحبي، حاطك في الانتظار لحد ما ترجع من (' + (wm.reason||'اللي وراك') + '). أول ما توصل دوس زرار العودة وخش في ' + (info.note||md.label) + '.' };
+      if(Date.now() > wm.returnAt) return { sig:'wait-late:'+wm.returnAt, tone:'red', role:'🚨 عديت المعاد!', text:'الوقت اللي حددناه لـ (' + (wm.reason||'المشوار') + ') خلص. ارجع شغّل التايمر أو افتح الشات قولي الدنيا فيها إيه.' };
+      return { sig:'wait-active:'+wm.returnAt, tone:'wait', role:'⏳ وضع الانتظار', text:'مستنيك تخلص (' + (wm.reason||'اللي وراك') + ') وترجع على ' + (info.note||md.label) + '.' };
     }
 
-    // Status signature determines when to generate a new daily message
-    let sig, tone, rolePool, textPool;
-    if(today < ps){
-      sig = 'grace-tomorrow:' + fmt(ps); tone = 'cyan';
-      rolePool = ['🤝 اتفاق رجالة'];
-      textPool = ['عدّينا ليلة الحد عشان تعبك في تظبيط العدة.. بس رصيد التأجيل خلص يا نور! أول ما تصحى بكرة ' + arDate(ps) + '، محاضرة 1 قدامك قبل ما تمسك أي حاجة تانية.'];
-    } else if(activeNow){
-      sig = 'studying-live'; tone = 'green';
-      rolePool = ['🔥 عالشغل دلوقتي', '⚡ جوه المود'];
-      textPool = [
-        'عاش يا نور! التايمر شغال وإنت مركز في ' + (info.note||md.label) + '.. كمل الجولة للآخر ومتبصش في الموبايل!',
-        'الله ينور، كده الكلام المظبوط! مركزين في التايمر دلوقتي، وعينك على خط التعادل يوم ' + catchup + '.'
-      ];
-    } else if(missed >= 2){
-      sig = 'missed:' + missed; tone = 'red';
-      rolePool = ['🚨 فوق لي كده!', '🚨 وقفة مصارحة'];
-      textPool = [
-        'بقالك ' + missed + ' أيام ما فتحتش صفحة يا نور! هو إحنا بنعمل أبلكيشن نتصور جنبه ولا عشان نخلص من ثانوية عامة؟ عندك 23 سنة والوقت بيجري، باقيلك ' + revDays + ' يوم مراجعة بس والتعادل اتزق لـ ' + catchup + '. افتح محاضرتك دلوقتي!',
-        'أنت بقالك ' + missed + ' أيام بتهرب تاني.. فاكر الإقرار اللي مضيت عليه؟ صحابك خلصوا وإنت لسه واقف عند الـ -' + state.lectures.count + '. مفيش طبطبة النهاردة، اقعد على مكتبك حالاً!',
-        'يا سيدي بالذمة ده كلام؟ ' + missed + ' أيام ورا بعض من غير ولا كلمة ألماني! المراجعة النهائية بتتآكل قدام عينك (' + revDays + ' يوم). قوم افتح الشغل دلوقتي وبلاش حجج!'
-      ];
-   } else if(missed === 1){
-      sig = 'missed:1'; tone = 'amber';
-      rolePool = ['⚠️ حساب امبارح'];
-      textPool = [
-        'وقعت امبارح! يوم التاني لو وقع هترجع لنفس دوامة 2022. التعادل اتزق لـ ' + catchup + ' — خش عوض ' + (info.note||md.label) + ' دلوقتي وبلاش مرقعة!',
-        'امبارح اتخصم من عمرك ومراجعتك. مفيش دلع النهاردة: افتح ' + (info.note||md.label) + ' وخلصه قبل ما التاني يقع!'
-      ];
-    } else if(hour >= 23 || hour < 8){
-      sig = 'sleep-time:' + tK; tone = 'cyan';
-      rolePool = ['🌙 وقت راحة ونوم'];
-      textPool = [
-        'الوقت ده للنوم والراحة يا نور.. اقفل الشاشات ونام عشان تصحى الصبح فايق للمذاكرة. معادنا الصبح!',
-        'مفيش مذاكرة بنص الليل.. نام كويس عشان المخ يثبت اللي فات وتصحى تبدأ ' + (info.note||md.label) + ' على رواقة.'
-      ];
-    } else if(!done && info.mode !== 'rest' && hour >= 8 && hour < 11){
-      sig = 'morning-prep:' + tK; tone = 'cyan';
-      rolePool = ['☀️ صباح الخير يا بطل'];
-      textPool = [
-        'صباح الفل يا نور.. افطر واشرب قهوتك وجهز مكتبك، ومعادنا على 11-12 ندخل في ' + (info.note||md.label) + '.',
-        'يوم جديد.. روق كده وافطر كويس، وقدامك ساعة وتبدأ أول جولة في ' + (info.note||md.label) + '!'
-      ];
-    } else if(!done && info.mode !== 'rest' && hour >= 11 && hour < 17){
-      sig = 'prime-time:' + tK; tone = 'green';
-      rolePool = ['⚡ وقت الشغل'];
-      textPool = [
-        'ده وقت المذاكرة الصح! افتح التايمر وابدأ في ' + (info.note||md.label) + ' وركز في الجولة.',
-        'الساعة بتجري وده أنسب وقت تخلص فيه مهمتك (' + (info.note||md.label) + '). يلا ابدأ!'
-      ];
-    } else if(done){
-      sig = 'done:' + streak; tone = 'green';
-      rolePool = ['😎 الله ينور عليك', '💪 خلصت اللي عليك'];
-      textPool = [
-        'عاش يا نور! قفلت يومك صح والشارت طلع معاك. كده التعادل يوم ' + catchup + ' ومعاك ' + revDays + ' يوم مراجعة. روق بقى أو بصلك على بطاقتين في بنك الغلطات!',
-        'تمام التمام! يوم كمان نضيف في رصيدك (سلسلة ' + streak + ' يوم). خطوة خطوة هنكسر الصفر يوم ' + catchup + '!'
-      ];
-    } else if(streak >= 3){
-      sig = 'streak:' + streak; tone = 'green';
-      rolePool = ['🔥 وحش الاستمرارية'];
-      textPool = [
-        'جامد والله يا نور! ' + streak + ' أيام ورا بعض ملتزم من غير دلع. سرعتك دلوقتي ' + pace + ' محاضرة/أسبوع والتعادل يوم ' + catchup + '. خش هات مهمة النهاردة!',
-        'إيدك أخدت على الحديد خلاص! ' + streak + ' أيام التزام، ومكملين لحد ما نعدي الصفر يوم ' + catchup + '. يلا ورينا شغلك النهاردة في ' + (info.note||md.label) + '.'
-      ];
-    } else {
-      sig = 'normal:' + streak + ':' + state.lectures.count; tone = 'cyan';
-      rolePool = ['👋 يلا ننجز', '🎯 التركيز على الهدف'];
-      textPool = [
-        'يوم جديد يا نور! قدامك النهاردة: ' + md.icon + ' ' + (info.note||md.label) + '. بالسرعة دي هتصفر المتراكم يوم ' + catchup + '، ومعاك ' + revDays + ' يوم مراجعة. افتح التايمر وحرك الـ -' + state.lectures.count + '!',
-        'صباح الفل يا بطل.. مهمة النهاردة جاهزة (' + (info.note||md.label) + '). ساعة ونص تركيز وتقفل يومك، ونقرب خطوة كمان لمعهد طنطا ونخلص من القصة دي!'
-      ];
-    }
-
-    // Keep persisted banner if same day & same status (or if Hydrogen wrote a custom banner for this exact sig)
+    // If Hydrogen set a custom banner today (and status didn't jump to finished/studying), keep it synced!
     const db = state.dailyBanner;
-    if(db && db.dateKey === tK && (db.customByAi || db.sig === sig) && db.text){
+    if(db && db.dateKey === tK && db.customByAi && db.text && !done && !activeNow){
       return db;
     }
+
+    const slpStart = state.settings.sleepStart ?? 2, slpEnd = state.settings.sleepEnd ?? 10;
+    const isSleepingNow = slpStart < slpEnd ? (hour >= slpStart && hour < slpEnd) : (slpStart > slpEnd ? (hour >= slpStart || hour < slpEnd) : false);
+    const hrsSinceWake = (hour - slpEnd + 24) % 24;
+    const modeTag = info.mode + ':' + (info.note||'') + ':' + !!state.lowEnergyDays[tK];
+
+    let sig, tone, rolePool, textPool;
+    if(today < ps){
+      sig='grace:'+fmt(ps); tone='cyan'; rolePool=['🤝 اتفاقنا'];
+      textPool=['البداية بكرة ' + arDate(ps) + '. نام كويس واصحى على محاضرة 1.'];
+    } else if(activeNow){
+      sig='studying:'+modeTag; tone='green'; rolePool=['⚡ شغال دلوقتي'];
+      textPool=['التايمر شغال وإنت جوه ' + (info.note||md.label) + '.. كمل الجولة على هادي من غير ما تمسك التليفون.'];
+    } else if(info.mode === 'rest'){
+      sig='rest:'+tK+':'+modeTag; tone='cyan'; rolePool=['😴 إجازة رسمية'];
+      textPool=['النهاردة إجازة مفيش مذاكرة! اقفل الكتاب خالص وريّح مخك عشان تيجي بكرة فايق.'];
+    } else if(missed >= 2){
+      sig='missed:'+missed+':'+modeTag; tone='red'; rolePool=['🚨 وقفة جد'];
+      textPool=[
+        'بقالك ' + missed + ' أيام متقطعين من غير شغل، والتعادل اتزق لـ ' + catchup + '. افتح ' + (info.note||md.label) + ' دلوقتي واكسر الكسل.',
+        missed + ' أيام فاضيين! مفيش فايدة من التخطيط وإنت مبتمسكش الكتاب. خش افتح ' + (info.note||md.label) + ' حالاً.'
+      ];
+    } else if(missed === 1){
+      sig='missed:1:'+modeTag; tone='amber'; rolePool=['⚠️ امبارح وقع'];
+      textPool=[
+        'فوّت يوم امبارح، فالتعادل بقى ' + catchup + '. عوضها النهاردة في ' + (info.note||md.label) + ' عشان متبقاش سلسلة غياب.',
+        'امبارح راح خلاص. خلّص النهاردة (' + (info.note||md.label) + ') قبل ما نفتح يوم تاني ورا بعض.'
+      ];
+    } else if(isSleepingNow){
+      sig='sleep:'+tK+':'+slpStart+':'+modeTag; tone='cyan'; rolePool=['🌙 وقت النوم'];
+      textPool=[
+        'دخلنا في ميعاد نومك يا نور.. اقفل الشاشات عشان تصحى فايق لبكرة.',
+        'وقت الراحة بتاعك جه.. نام وريح دماغك ومعادنا لما تصحى في ' + (info.note||md.label) + '.'
+      ];
+    } else if(!done && hrsSinceWake < 2){
+      sig='morning:'+tK+':'+modeTag; tone='cyan'; rolePool=['☀️ صباح الفل'];
+      textPool=[
+        'صباح الخير يا بطل.. افطر وجهز قهوتك، وبعد شوية نبدأ في ' + (info.note||md.label) + '.',
+        'يوم جديد ورايق، افطر كويس وندخل على ' + (info.note||md.label) + '.'
+      ];
+    } else if(!done && hrsSinceWake >= 2 && hrsSinceWake < 8){
+      sig='prime:'+tK+':'+modeTag; tone='green'; rolePool=['⚡ وقت التنفيذ'];
+      textPool=[
+        'ده وقت الشغل المظبوط. افتح ' + (info.note||md.label) + ' وشغل التايمر.',
+        'يلا بينا.. ساعة ونص في ' + (info.note||md.label) + ' تخلص بيهم مهمتك النهاردة.'
+      ];
+    } else if(done){
+      sig='done:'+streak+':'+modeTag; tone='green'; rolePool=['✅ خلصت النهاردة'];
+      textPool=[
+        'عاش! يومك خلص على نضافة (سلسلة ' + streak + ' يوم) والتعادل ماشي على ' + catchup + '.',
+        'تمام يا نور.. أنجزت المطلوب النهاردة. ريّح بقى أو راجع كلمتين من البنك.'
+      ];
+    } else {
+      sig='normal:'+streak+':'+state.lectures.count+':'+modeTag; tone='cyan'; rolePool=['🎯 يلا ننجز'];
+      textPool=[
+        'قدامك النهاردة ' + md.icon + ' ' + (info.note||md.label) + ' (سرعتك ' + pace + '/أسبوع، والتعادل ' + catchup + '). ابدأ.',
+        'مهمة النهاردة جاهزة: ' + (info.note||md.label) + '. خش خلّصها وحرك الـ -' + state.lectures.count + '.'
+      ];
+    }
+
+    if(db && db.dateKey === tK && db.sig === sig && db.text) return db;
     const chosen = { dateKey: tK, sig: sig, tone: tone, role: pick(rolePool), text: pick(textPool), customByAi: false };
-    state.dailyBanner = chosen;
-    saveState(state);
+    state.dailyBanner = chosen; saveState(state);
     return chosen;
   }
 
-  let waitTickerHandle = null;
   function renderCoachBanner(forecast){
     const banner=document.getElementById('coachBanner'), orb=document.getElementById('coachOrb'),
           roleEl=document.getElementById('coachRole'), textEl=document.getElementById('coachText'),
@@ -1171,8 +1170,7 @@
     orb.className = 'coach-orb ' + (data.tone==='red'?'red':(data.tone==='amber'?'amber':(data.tone==='green'?'green':(data.tone==='wait'?'blue':'cyan'))));
     roleEl.textContent = data.role;
     textEl.textContent = data.text;
-    actionsEl.innerHTML = '';
-    waitCont.innerHTML = '';
+    actionsEl.innerHTML = ''; waitCont.innerHTML = '';
 
     function addBtn(lbl, cls, fn){
       const b=document.createElement('button'); b.type='button'; b.className='coach-action-btn '+(cls||''); b.textContent=lbl;
@@ -1180,23 +1178,16 @@
     }
 
     if(state.waitMode && state.waitMode.active){
-      const pill = document.createElement('div');
-      pill.className = 'wait-pill';
-      pill.id = 'waitCountdownPill';
-      const updateTick = ()=>{
-        const rem = state.waitMode.returnAt - Date.now();
-        if(rem <= 0){ pill.textContent = '⏰ متأخر عن المعاد بـ ' + fmtClock(-rem); pill.style.color='#fca5a5'; pill.style.borderColor='rgba(255,59,59,.5)'; }
-        else { pill.textContent = '⏳ فاضل على رجوعك: ' + fmtClock(rem); }
-      };
-      updateTick();
+      const pill=document.createElement('div'); pill.className='wait-pill'; pill.id='waitCountdownPill';
+      const rem = state.waitMode.returnAt - Date.now();
+      if(rem <= 0){ pill.textContent='⏰ متأخر بـ '+fmtClock(-rem); pill.style.color='#fca5a5'; pill.style.borderColor='rgba(255,59,59,.5)'; }
+      else pill.textContent='⏳ فاضل على رجوعك: '+fmtClock(rem);
       waitCont.appendChild(pill);
       addBtn('✅ رجعت — هبدأ دلوقتي', '', ()=>{
-        const wasLate = Date.now() > state.waitMode.returnAt;
-        state.waitMode = {active:false, startedAt:0, returnAt:0, reason:'', lateNotified:false};
-        state.dailyBanner.sig = ''; // force fresh refresh
-        markActive();
-        openDaySheet(today);
-        if(wasLate) triggerHydrogenAutoCheckin('رجعت متأخر عن معاد الانتظار اللي كنت قايله ولسه فاتح أهو.');
+        const wasLate=Date.now()>state.waitMode.returnAt;
+        state.waitMode={active:false, startedAt:0, returnAt:0, reason:'', lateNotified:false};
+        state.dailyBanner.sig=''; markActive(); openDaySheet(today);
+        if(wasLate) triggerHydrogenAutoCheckin('رجعت متأخر عن معاد الانتظار وفتحت أهو.');
       });
       addBtn('💬 كلّم الكوتش', 'subtle', openCoachChat);
     } else if(today >= ps){
@@ -1212,11 +1203,10 @@
     let done=0, total=0;
     for(let i=0;i<7;i++){ const d=addDays(sat,i); if(d<ps)continue; const m=getRawMode(d); if(m!=='watching'&&m!=='double')continue; total++; if(isDayComplete(d))done++; }
     const ts=Math.max(total,1), pct=Math.min(100,Math.round(done/ts*100));
-    document.getElementById('momentumLbl').textContent = done+'/'+ts+' محاضرات الأسبوع ده';
-    document.getElementById('momentumPct').textContent = pct+'%';
-    document.getElementById('momentumFill').style.width = pct+'%';
+    document.getElementById('momentumLbl').textContent=done+'/'+ts+' محاضرات الأسبوع ده';
+    document.getElementById('momentumPct').textContent=pct+'%';
+    document.getElementById('momentumFill').style.width=pct+'%';
   }
-
   function renderProjectedZero(f){
     const el=document.getElementById('projZero');
     if((state.lectures.surplusCompleted||0)>0 && state.lectures.count<=0){ el.textContent='🚀 مكسب صافي: +'+state.lectures.surplusCompleted; return; }
@@ -1224,7 +1214,6 @@
     if(!f.catchupDate){ el.textContent='🎯 معدل الإنجاز بطيء'; return; }
     el.textContent='🎯 التعادل: '+arDate(f.catchupDate);
   }
-
   function renderPnlTickers(f){
     const bp=document.getElementById('pnlBalancePill'), pp=document.getElementById('pnlProgressPill'), mp=document.getElementById('pnlMovementPill');
     const bal=state.pnl.balance, pr=bal>=0;
@@ -1234,16 +1223,15 @@
     const mv=state.pnl.movementDate===fmt(todayDate())?(state.pnl.todayMovement||0):0;
     mp.innerHTML='⚡ حركة النهاردة: <span dir="ltr">'+(mv>=0?'+':'')+mv.toFixed(1)+'</span>';
     mp.classList.toggle('pos',mv>0); mp.classList.toggle('neg',mv<0);
-    document.getElementById('pnlForecastBreakeven').textContent = f.tooSlow?'⚠️ أبطأ من النزول':(f.catchupDate?arDate(f.catchupDate):'—');
-    document.getElementById('pnlForecastRevisionStart').textContent = f.tooSlow?'—':(f.revisionStartDate?arDate(f.revisionStartDate):'—');
-    document.getElementById('pnlForecastRevisionDays').textContent = (f.revisionDaysLeft!==null)?(f.revisionDaysLeft+' يوم'):'—';
+    document.getElementById('pnlForecastBreakeven').textContent=f.tooSlow?'⚠️ أبطأ من النزول':(f.catchupDate?arDate(f.catchupDate):'—');
+    document.getElementById('pnlForecastRevisionStart').textContent=f.tooSlow?'—':(f.revisionStartDate?arDate(f.revisionStartDate):'—');
+    document.getElementById('pnlForecastRevisionDays').textContent=(f.revisionDaysLeft!==null)?(f.revisionDaysLeft+' يوم'):'—';
   }
-
   function renderScore(){
     rebuildDynamicNotes();
     const today=todayDate(), dd=Math.max(daysBetween(today,examDate()),0);
-    document.getElementById('monthsNum').textContent = Math.max(Math.ceil(dd/30),0)+'m left';
-    document.getElementById('daysNum').textContent = dd+' days exactly';
+    document.getElementById('monthsNum').textContent=Math.max(Math.ceil(dd/30),0)+'m left';
+    document.getElementById('daysNum').textContent=dd+' days exactly';
     const ln=document.getElementById('lecNum'), nb=(state.lectures.surplusCompleted||0)-state.lectures.count;
     animateCount(ln, nb, n=>n<0?('-'+Math.abs(n)):(n>0?('+'+n):'0'));
     ln.classList.toggle('zero', nb>=0);
@@ -1254,114 +1242,124 @@
     const f=calculateDynamicForecast();
     renderProjectedZero(f); renderPnlTickers(f); renderSpacedBanner(); renderVaultBadge(); renderGearPill(); renderCoachBanner(f); renderMomentum(); applyReviewTheme();
   }
-
   function renderGearPill(){ document.querySelectorAll('.gear-btn').forEach(b=>b.classList.toggle('active', b.dataset.gear===state.speedMode)); }
-  document.getElementById('gearPill').addEventListener('click', function(e){
-    const b=e.target.closest('.gear-btn'); if(!b)return;
-    state.speedMode=b.dataset.gear; recalcGearOverrides(); markActive();
-    renderScore(); renderMonths(); renderPnlChart();
-  });
-
-  function applyReviewTheme(){
-    const today=todayDate(), act=today>=new Date(2027,3,15)&&today<=examDate();
-    document.body.classList.toggle('review',act);
-    document.querySelector('meta[name="theme-color"]').setAttribute('content',act?'#f7f4ec':'#0b1623');
-  }
+  document.getElementById('gearPill').addEventListener('click', e=>{ const b=e.target.closest('.gear-btn'); if(!b)return; state.speedMode=b.dataset.gear; recalcGearOverrides(); markActive(); renderScore(); renderMonths(); renderPnlChart(); });
+  function applyReviewTheme(){ const t=todayDate(), a=t>=new Date(2027,3,15)&&t<=examDate(); document.body.classList.toggle('review',a); document.querySelector('meta[name="theme-color"]').setAttribute('content',a?'#f7f4ec':'#0b1623'); }
 
   /* ===== Trading Terminal Chart ===== */
   const burndownCard=document.getElementById('burndownCard');
   document.getElementById('burndownHead').addEventListener('click', ()=>{ burndownCard.classList.toggle('open'); renderPnlChart(); });
   document.addEventListener('touchstart', e=>{ const w=document.getElementById('pnlSvgWrap'), t=document.getElementById('pnlTooltip'); if(w&&t&&!w.contains(e.target)) t.classList.remove('show'); }, {passive:true});
-
   function renderPnlChart(){
-    const wrap=document.getElementById('pnlSvgWrap'), forecast=calculateDynamicForecast();
-    renderPnlTickers(forecast);
+    const wrap=document.getElementById('pnlSvgWrap'), forecast=calculateDynamicForecast(); renderPnlTickers(forecast);
     const W=680, H=280, PAD={top:28,right:24,bottom:36,left:50}, pW=W-PAD.left-PAD.right, pH=H-PAD.top-PAD.bottom;
-    const balNow=state.pnl.balance, history=buildHistorySeries(), today=todayDate();
-    const x0=new Date(history[0].date+'T00:00:00');
-    const futurePoints=[{date:new Date(today), balance:balNow}];
-    let projCatch=null;
+    const balNow=state.pnl.balance, history=buildHistorySeries(), today=todayDate(), x0=new Date(history[0].date+'T00:00:00');
+    const futurePoints=[{date:new Date(today), balance:balNow}]; let projCatch=null;
     (function(){
       let b=balNow, up=lecTotalRequired(), cur=new Date(today);
       for(let g=0;g<400;g++){
         cur=addDays(cur,1);
         if(up<state.settings.totalSyllabus && state.lectures.weekdays.includes(cur.getDay())){ up++; b-=1.0; }
-        b += (state.speedMode==='auto') ? (effectiveGearRate()/7) : defaultLecturesForDay(cur);
+        b+=(state.speedMode==='auto')?(effectiveGearRate()/7):defaultLecturesForDay(cur);
         b=Math.round(b*100)/100; futurePoints.push({date:new Date(cur), balance:b});
-        if(projCatch===null && b>=0) projCatch=new Date(cur);
+        if(projCatch===null&&b>=0) projCatch=new Date(cur);
       }
     })();
     const minXM=addDays(x0,45), xMax=projCatch?new Date(Math.max(addDays(projCatch,18).getTime(),minXM.getTime())):addDays(x0,90);
-    const futVis=futurePoints.filter(p=>p.date<=xMax);
-    const allV=history.map(h=>h.balance).concat(futVis.map(p=>p.balance),[0]);
+    const futVis=futurePoints.filter(p=>p.date<=xMax), allV=history.map(h=>h.balance).concat(futVis.map(p=>p.balance),[0]);
     const maxDebt=Math.max(state.settings.initialBacklog, Math.abs(Math.min.apply(null,allV)));
     const minV=-(maxDebt+1.5), maxV=Math.max(6, Math.max.apply(null,allV)+1.5), span=Math.max(daysBetween(x0,xMax),1);
-    const xF=d=>PAD.left+(daysBetween(x0,d)/span)*pW, yF=v=>PAD.top+(1-(v-minV)/(maxV-minV))*pH;
-    const y0=yF(0), zF=Math.min(Math.max((y0-PAD.top)/pH,0.02),0.98)*100;
+    const xF=d=>PAD.left+(daysBetween(x0,d)/span)*pW, yF=v=>PAD.top+(1-(v-minV)/(maxV-minV))*pH, y0=yF(0), zF=Math.min(Math.max((y0-PAD.top)/pH,0.02),0.98)*100;
 
-    const zone='<rect x="'+PAD.left+'" y="'+PAD.top+'" width="'+pW+'" height="'+Math.max(y0-PAD.top,0)+'" fill="#10b981" opacity="0.07"/>' +
-      '<rect x="'+PAD.left+'" y="'+y0+'" width="'+pW+'" height="'+Math.max((H-PAD.bottom)-y0,0)+'" fill="#f59e0b" opacity="0.07"/>' +
-      '<text x="'+(PAD.left+8)+'" y="'+(PAD.top+14)+'" font-size="9.5" fill="#10b981" font-weight="700">🚀 منطقة المكسب الصافي</text>' +
-      '<text x="'+(PAD.left+pW*0.62).toFixed(1)+'" y="'+(H-PAD.bottom-8)+'" font-size="9.5" fill="#f59e0b" font-weight="700" text-anchor="middle">منطقة سداد المتراكم</text>';
-    const zero='<line x1="'+PAD.left+'" y1="'+y0+'" x2="'+(W-PAD.right)+'" y2="'+y0+'" stroke="#5fb8ff" stroke-width="1.6" stroke-dasharray="6,4" opacity="0.85"/>' +
-      '<text x="'+(W-PAD.right-4)+'" y="'+(y0-6)+'" font-size="10" fill="#5fb8ff" text-anchor="end" font-weight="800">⚖️ 0 التعادل (Break-Even)</text>';
-    const yAx='<text x="'+(PAD.left-8)+'" y="'+(PAD.top+4)+'" font-size="9" fill="var(--text-dim)" text-anchor="end">+'+maxV.toFixed(0)+'</text>' +
-      '<text x="'+(PAD.left-8)+'" y="'+(y0+3)+'" font-size="9" fill="var(--text-dim)" text-anchor="end">0.0</text>' +
-      '<text x="'+(PAD.left-8)+'" y="'+(H-PAD.bottom)+'" font-size="9" fill="var(--text-dim)" text-anchor="end">'+minV.toFixed(0)+'</text>';
-    let xAx=''; for(let i=0;i<6;i++){ const d=addDays(x0,Math.round(span*i/5)); xAx+='<text x="'+xF(d).toFixed(1)+'" y="'+(H-PAD.bottom+20)+'" font-size="9" fill="var(--text-dim)" text-anchor="'+(i===0?'start':(i===5?'end':'middle'))+'">'+d.getDate()+' '+AR_MONTHS[d.getMonth()]+'</text>'; }
+    const zone='<rect x="'+PAD.left+'" y="'+PAD.top+'" width="'+pW+'" height="'+Math.max(y0-PAD.top,0)+'" fill="#10b981" opacity="0.07"/><rect x="'+PAD.left+'" y="'+y0+'" width="'+pW+'" height="'+Math.max((H-PAD.bottom)-y0,0)+'" fill="#f59e0b" opacity="0.07"/><text x="'+(PAD.left+8)+'" y="'+(PAD.top+14)+'" font-size="9.5" fill="#10b981" font-weight="700">🚀 منطقة المكسب الصافي</text><text x="'+(PAD.left+pW*0.62).toFixed(1)+'" y="'+(H-PAD.bottom-8)+'" font-size="9.5" fill="#f59e0b" font-weight="700" text-anchor="middle">منطقة سداد المتراكم</text>';
+    const zero='<line x1="'+PAD.left+'" y1="'+y0+'" x2="'+(W-PAD.right)+'" y2="'+y0+'" stroke="#5fb8ff" stroke-width="1.6" stroke-dasharray="6,4" opacity="0.85"/><text x="'+(W-PAD.right-4)+'" y="'+(y0-6)+'" font-size="10" fill="#5fb8ff" text-anchor="end" font-weight="800">⚖️ 0 التعادل (Break-Even)</text>';
+    const yAx='<text x="'+(PAD.left-8)+'" y="'+(PAD.top+4)+'" font-size="9" fill="var(--text-dim)" text-anchor="end">+'+maxV.toFixed(0)+'</text><text x="'+(PAD.left-8)+'" y="'+(y0+3)+'" font-size="9" fill="var(--text-dim)" text-anchor="end">0.0</text><text x="'+(PAD.left-8)+'" y="'+(H-PAD.bottom)+'" font-size="9" fill="var(--text-dim)" text-anchor="end">'+minV.toFixed(0)+'</text>';
+    let xAx=''; for(let i=0;i<6;i++){const d=addDays(x0,Math.round(span*i/5)); xAx+='<text x="'+xF(d).toFixed(1)+'" y="'+(H-PAD.bottom+20)+'" font-size="9" fill="var(--text-dim)" text-anchor="'+(i===0?'start':(i===5?'end':'middle'))+'">'+d.getDate()+' '+AR_MONTHS[d.getMonth()]+'</text>';}
     const tX=xF(today), tLn='<line x1="'+tX.toFixed(1)+'" y1="'+PAD.top+'" x2="'+tX.toFixed(1)+'" y2="'+(H-PAD.bottom)+'" stroke="var(--text-dim)" stroke-width="1" stroke-dasharray="2,3" opacity="0.5"/><text x="'+tX.toFixed(1)+'" y="'+(PAD.top-8)+'" font-size="8.5" fill="var(--text-dim)" text-anchor="middle" font-weight="700">اليوم</text>';
-
-    let futSvg='';
-    if(futVis.length>1){
-      const fd='M'+futVis.map(p=>xF(p.date).toFixed(1)+','+yF(p.balance).toFixed(1)).join(' L');
-      futSvg='<path d="'+fd+'" fill="none" stroke="var(--text-dim)" stroke-width="2" stroke-dasharray="5,4" opacity="0.55" class="anim-draw"/>';
-      if(projCatch&&projCatch<=xMax) futSvg+='<circle cx="'+xF(projCatch).toFixed(1)+'" cy="'+yF(0).toFixed(1)+'" r="4" fill="#5fb8ff" opacity="0.9"/>';
-    }
-    const pts=history.map(h=>[xF(new Date(h.date+'T00:00:00')), yF(h.balance)]);
-    const lD='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
-    const aD=lD+' L'+pts[pts.length-1][0].toFixed(1)+','+(H-PAD.bottom)+' L'+pts[0][0].toFixed(1)+','+(H-PAD.bottom)+' Z';
-    let dots=''; history.forEach((h,i)=>{ if(i===history.length-1)return; const d=new Date(h.date+'T00:00:00'); dots+='<circle class="pnl-dot" data-date="'+d.getDate()+' '+AR_MONTHS[d.getMonth()]+'" data-bal="'+h.balance.toFixed(1)+'" cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="3.5" fill="'+(h.balance>=0?'#10b981':'#f59e0b')+'" stroke="#06231f" stroke-width="1"></circle>'; });
+    let futSvg=''; if(futVis.length>1){const fd='M'+futVis.map(p=>xF(p.date).toFixed(1)+','+yF(p.balance).toFixed(1)).join(' L'); futSvg='<path d="'+fd+'" fill="none" stroke="var(--text-dim)" stroke-width="2" stroke-dasharray="5,4" opacity="0.55" class="anim-draw"/>'; if(projCatch&&projCatch<=xMax) futSvg+='<circle cx="'+xF(projCatch).toFixed(1)+'" cy="'+yF(0).toFixed(1)+'" r="4" fill="#5fb8ff" opacity="0.9"/>';}
+    const pts=history.map(h=>[xF(new Date(h.date+'T00:00:00')), yF(h.balance)]), lD='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L'), aD=lD+' L'+pts[pts.length-1][0].toFixed(1)+','+(H-PAD.bottom)+' L'+pts[0][0].toFixed(1)+','+(H-PAD.bottom)+' Z';
+    let dots=''; history.forEach((h,i)=>{if(i===history.length-1)return;const d=new Date(h.date+'T00:00:00'); dots+='<circle class="pnl-dot" data-date="'+d.getDate()+' '+AR_MONTHS[d.getMonth()]+'" data-bal="'+h.balance.toFixed(1)+'" cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="3.5" fill="'+(h.balance>=0?'#10b981':'#f59e0b')+'" stroke="#06231f" stroke-width="1"></circle>';});
     const lx=pts[pts.length-1][0], ly=pts[pts.length-1][1], bc=balNow>=0?'#10b981':'#f59e0b';
-    const bcn='<circle class="pnl-dot pnl-beacon-pulse" data-date="'+today.getDate()+' '+AR_MONTHS[today.getMonth()]+'" data-bal="'+balNow.toFixed(1)+'" cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="6" fill="none" stroke="'+bc+'" stroke-width="2"/>' +
-      '<circle class="pnl-dot" data-date="'+today.getDate()+' '+AR_MONTHS[today.getMonth()]+'" data-bal="'+balNow.toFixed(1)+'" cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="5" fill="'+bc+'" stroke="#06231f" stroke-width="1.5"/>';
+    const bcn='<circle class="pnl-dot pnl-beacon-pulse" data-date="'+today.getDate()+' '+AR_MONTHS[today.getMonth()]+'" data-bal="'+balNow.toFixed(1)+'" cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="6" fill="none" stroke="'+bc+'" stroke-width="2"/><circle class="pnl-dot" data-date="'+today.getDate()+' '+AR_MONTHS[today.getMonth()]+'" data-bal="'+balNow.toFixed(1)+'" cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="5" fill="'+bc+'" stroke="#06231f" stroke-width="1.5"/>';
 
-    wrap.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" dir="ltr" overflow="visible">' +
-      '<defs><linearGradient id="pnlStroke" gradientUnits="userSpaceOnUse" x1="0" y1="'+PAD.top+'" x2="0" y2="'+(H-PAD.bottom)+'"><stop offset="0%" stop-color="#10b981"/><stop offset="'+Math.max(zF-0.5,0).toFixed(1)+'%" stop-color="#10b981"/><stop offset="'+Math.min(zF+0.5,100).toFixed(1)+'%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>' +
-      '<linearGradient id="pnlAreaGrad" gradientUnits="userSpaceOnUse" x1="0" y1="'+PAD.top+'" x2="0" y2="'+(H-PAD.bottom)+'"><stop offset="0%" stop-color="#10b981" stop-opacity="0.3"/><stop offset="'+zF.toFixed(1)+'%" stop-color="#10b981" stop-opacity="0.05"/><stop offset="'+zF.toFixed(1)+'%" stop-color="#f59e0b" stop-opacity="0.05"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.3"/></linearGradient></defs>' +
-      zone+zero+yAx+xAx+tLn+futSvg+'<path d="'+aD+'" fill="url(#pnlAreaGrad)" stroke="none"/><path d="'+lD+'" fill="none" stroke="url(#pnlStroke)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" class="anim-draw"/>'+dots+bcn+'</svg>';
-
-    wrap.querySelectorAll('path.anim-draw').forEach(p=>{ try{ const l=p.getTotalLength(); p.style.strokeDasharray=l; p.style.strokeDashoffset=l; p.style.transition='none'; void p.getBoundingClientRect(); requestAnimationFrame(()=>{p.style.transition='stroke-dashoffset 1s ease';p.style.strokeDashoffset='0';}); }catch(e){} });
+    wrap.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" dir="ltr" overflow="visible"><defs><linearGradient id="pnlStroke" gradientUnits="userSpaceOnUse" x1="0" y1="'+PAD.top+'" x2="0" y2="'+(H-PAD.bottom)+'"><stop offset="0%" stop-color="#10b981"/><stop offset="'+Math.max(zF-0.5,0).toFixed(1)+'%" stop-color="#10b981"/><stop offset="'+Math.min(zF+0.5,100).toFixed(1)+'%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient><linearGradient id="pnlAreaGrad" gradientUnits="userSpaceOnUse" x1="0" y1="'+PAD.top+'" x2="0" y2="'+(H-PAD.bottom)+'"><stop offset="0%" stop-color="#10b981" stop-opacity="0.3"/><stop offset="'+zF.toFixed(1)+'%" stop-color="#10b981" stop-opacity="0.05"/><stop offset="'+zF.toFixed(1)+'%" stop-color="#f59e0b" stop-opacity="0.05"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.3"/></linearGradient></defs>'+zone+zero+yAx+xAx+tLn+futSvg+'<path d="'+aD+'" fill="url(#pnlAreaGrad)" stroke="none"/><path d="'+lD+'" fill="none" stroke="url(#pnlStroke)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" class="anim-draw"/>'+dots+bcn+'</svg>';
+    wrap.querySelectorAll('path.anim-draw').forEach(p=>{try{const l=p.getTotalLength();p.style.strokeDasharray=l;p.style.strokeDashoffset=l;p.style.transition='none';void p.getBoundingClientRect();requestAnimationFrame(()=>{p.style.transition='stroke-dashoffset 1s ease';p.style.strokeDashoffset='0';});}catch(e){}});
     const tip=document.getElementById('pnlTooltip');
-    wrap.querySelectorAll('.pnl-dot').forEach(d=>{
-      function show(){ const b=parseFloat(d.dataset.bal); tip.innerHTML=d.dataset.date+'<br>'+(b>=0?'+':'')+b.toFixed(1); tip.style.left=(parseFloat(d.getAttribute('cx'))/W*100)+'%'; tip.style.top=(parseFloat(d.getAttribute('cy'))/H*100)+'%'; tip.classList.add('show'); }
-      d.addEventListener('mouseenter',show); d.addEventListener('mouseleave',()=>tip.classList.remove('show'));
-      d.addEventListener('touchstart',e=>{e.stopPropagation();show();},{passive:true});
-    });
+    wrap.querySelectorAll('.pnl-dot').forEach(d=>{function show(){const b=parseFloat(d.dataset.bal);tip.innerHTML=d.dataset.date+'<br>'+(b>=0?'+':'')+b.toFixed(1);tip.style.left=(parseFloat(d.getAttribute('cx'))/W*100)+'%';tip.style.top=(parseFloat(d.getAttribute('cy'))/H*100)+'%';tip.classList.add('show');} d.addEventListener('mouseenter',show); d.addEventListener('mouseleave',()=>tip.classList.remove('show')); d.addEventListener('touchstart',e=>{e.stopPropagation();show();},{passive:true});});
   }
 
   /* ============================================================================
-     GEMINI 4 HYDROGEN LIVE COACH ENGINE (Zero Offline Canned Chat)
+     GITHUB SELF-EDITING ENGINE (Safe UTF-8 + JS Syntax Validation before Commit)
+     ============================================================================ */
+  function b64ToUtf8(b64){
+    const bin = atob(b64.replace(/\n/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function utf8ToB64(str){
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  async function githubFetchLiveFile(){
+    const repo=(state.settings.ghRepo||'').trim(), path=(state.settings.ghPath||'index.html').trim(), tok=(state.settings.ghToken||'').trim();
+    if(!repo || !tok) return { ok:false, error:'اربط الريبو و GitHub Token في الإعدادات الأول.' };
+    try{
+      const r = await fetch('https://api.github.com/repos/' + repo + '/contents/' + path, {
+        headers: { 'Authorization':'Bearer '+tok, 'Accept':'application/vnd.github+json' }
+      });
+      const d = await r.json();
+      if(!r.ok) return { ok:false, error: d.message || ('GitHub HTTP '+r.status) };
+      return { ok:true, sha:d.sha, content:b64ToUtf8(d.content) };
+    }catch(e){ return { ok:false, error:e.message }; }
+  }
+  async function applyGitHubPatch(findStr, replaceStr){
+    const live = await githubFetchLiveFile();
+    if(!live.ok) return live;
+    if(!live.content.includes(findStr)) return { ok:false, error:'النص المطلوب تعديله مش مطابق في ملف GitHub.' };
+    const updated = live.content.replace(findStr, replaceStr);
+    const scriptMatch = updated.match(/<script>([\s\S]*?)<\/script>/i);
+    if(scriptMatch){
+      try{ new Function(scriptMatch[1]); }
+      catch(synErr){ return { ok:false, error:'تم إلغاء الرفع لحماية الموقع! خطأ Syntax: ' + synErr.message }; }
+    }
+    const repo=(state.settings.ghRepo||'').trim(), path=(state.settings.ghPath||'index.html').trim(), tok=(state.settings.ghToken||'').trim();
+    try{
+      const putRes = await fetch('https://api.github.com/repos/' + repo + '/contents/' + path, {
+        method:'PUT',
+        headers:{ 'Authorization':'Bearer '+tok, 'Accept':'application/vnd.github+json', 'Content-Type':'application/json' },
+        body: JSON.stringify({ message:'Coach AI self-update', content:utf8ToB64(updated), sha:live.sha })
+      });
+      const pd = await putRes.json();
+      if(!putRes.ok) return { ok:false, error: pd.message || ('GitHub PUT '+putRes.status) };
+      return { ok:true };
+    }catch(e){ return { ok:false, error:e.message }; }
+  }
+
+  /* ============================================================================
+     GEMINI 4 HYDROGEN DUAL COACH ENGINE (Resilient Timeout + Non-Cliché Logic)
      ============================================================================ */
   const coachChatOverlay = document.getElementById('coachChatOverlay');
-  const chatMessagesEl = document.getElementById('chatMessages');
-  const chatInput = document.getElementById('chatInput');
-  const chatSendBtn = document.getElementById('chatSendBtn');
   const chatKeyGate = document.getElementById('chatKeyGate');
+  let inFlight = { coach:false, study:false };
+  let needsInspectFile = false;
 
-  function applyCoachCommand(cmdRaw){
+  function applyCoachCommand(cmdRaw, targetChannel){
     const parts = cmdRaw.split(':');
     const action = parts[0];
     let logText = '', isWarn = false;
+    const msgTarget = targetChannel === 'study' ? state.studyChat.messages : state.coachChat.messages;
 
     if(action === 'SHIFT_START_TOMORROW'){
       state.settings.planStartStr = '2026-12-14';
-      state.coachMemory.startGraceUsed = true;
-      state.coachMemory.promisedTomorrow = true;
-      state.dailyBanner.sig = '';
+      state.coachMemory.startGraceUsed = true; state.coachMemory.promisedTomorrow = true;
+      state.dailyBanner.sig = ''; state.dailyBanner.customByAi = false;
       recalcGearOverrides(); rebuildDynamicNotes();
-      logText = '📅 تم تأجيل بداية الجدول ليوم الإثنين 14 ديسمبر (فرصة واحدة واتقفلت)';
+      logText = '📅 اتأجلت البداية لـ 14 ديسمبر';
     } else if(action === 'WAIT_MODE'){
-      const mins = Math.max(5, Math.min(720, parseInt(parts[1], 10) || 60));
+      const mins = Math.max(5, Math.min(720, parseInt(parts[1],10) || 60));
       const reason = parts.slice(2).join(':') || 'مشوار';
       state.waitMode = { active:true, startedAt:Date.now(), returnAt:Date.now()+mins*60*1000, reason:reason, lateNotified:false };
       state.dailyBanner.sig = '';
@@ -1369,179 +1367,195 @@
     } else if(action === 'CLEAR_WAIT'){
       state.waitMode = { active:false, startedAt:0, returnAt:0, reason:'', lateNotified:false };
       state.dailyBanner.sig = '';
-      logText = '✅ تم إنهاء وضع الانتظار';
+      logText = '✅ اتقفل وضع الانتظار';
     } else if(action === 'LOW_ENERGY_ON'){
-      setLowEnergyForToday(true);
-      logText = '🔋 اتفعل وضع الـ 15 دقيقة للنهاردة';
+      setLowEnergyForToday(true); logText = '🔋 اتفعل وضع الـ 15 دقيقة النهاردة';
     } else if(action === 'LOW_ENERGY_OFF'){
-      setLowEnergyForToday(false);
-      logText = '⚡ رجعت للوضع العادي الكامل';
+      setLowEnergyForToday(false); logText = '⚡ رجعت للوضع الكامل';
     } else if(action === 'GEAR' && ['slow','balanced','fast','auto'].includes(parts[1])){
       state.speedMode = parts[1]; recalcGearOverrides(); state.dailyBanner.sig='';
-      logText = '🎯 السرعة اتظبطت على: ' + ({slow:'🐢 هادي', balanced:'🏃 متوازن', fast:'🚀 وحش', auto:'🤖 Auto'})[parts[1]];
+      logText = '🎯 السرعة اتظبطت على: ' + parts[1];
     } else if(action === 'ADD_TASK'){
       const tTxt = parts.slice(1).join(':').trim();
-      if(tTxt){
-        const today = todayDate();
-        commit(today, getTasks(today).concat({t:tTxt, done:false}));
-        logText = '📝 اتضافت مهمة لليوم: ' + tTxt;
-      }
+      if(tTxt){ const t=todayDate(); commit(t, getTasks(t).concat({t:tTxt, done:false})); logText = '📝 اتضافت مهمة: ' + tTxt; }
     } else if(action === 'SET_DAY_MODE' && MODES[parts[1]]){
-      const today = todayDate(), tk = fmt(today);
-      state.modeOverrides[tk] = parts[1];
+      const t=todayDate(), tk=fmt(t); state.modeOverrides[tk]=parts[1];
       delete state.dayChecks[tk]; delete state.taskLists[tk];
-      rebuildDynamicNotes(); syncLectureConsumption(today);
+      state.dailyBanner.sig=''; state.dailyBanner.customByAi=false;
+      rebuildDynamicNotes(); syncLectureConsumption(t);
       logText = '🔄 نوع اليوم اتغير إلى: ' + MODES[parts[1]].label;
-    } else if(action === 'SET_BACKLOG'){
-      const n = parseInt(parts[1], 10);
-      if(!isNaN(n) && n >= 0){
-        const old = state.lectures.count; state.lectures.count = n;
-        recordBalanceEvent(fmt(todayDate()), old - n); logLecHistory();
-        logText = '🎓 تم تعديل المتراكم إلى: ' + n;
+    } else if(action === 'SET_SLEEP'){
+      const sH=parseInt(parts[1],10), eH=parseInt(parts[2],10);
+      if(!isNaN(sH)&&sH>=0&&sH<=23&&!isNaN(eH)&&eH>=0&&eH<=23){
+        state.settings.sleepStart=sH; state.settings.sleepEnd=eH;
+        state.dailyBanner.sig=''; state.dailyBanner.customByAi=false;
+        logText = '🌙 اتعدل ميعاد النوم من ' + sH + ' لـ ' + eH;
       }
+    } else if(action === 'SET_BACKLOG'){
+      const n=parseInt(parts[1],10);
+      if(!isNaN(n)&&n>=0){ const o=state.lectures.count; state.lectures.count=n; recordBalanceEvent(fmt(todayDate()),o-n); logLecHistory(); logText='🎓 المتراكم بقى: '+n; }
     } else if(action === 'ADD_VAULT'){
-      const vParts = parts.slice(1).join(':').split('|');
-      if(vParts.length >= 2){
-        const w = vParts[0].trim(), art = (vParts[1]||'').trim(), m = (vParts[2]||vParts[1]||'').trim();
-        state.vaultCards.push({id:'v'+Date.now(), word:w, article:['der','das','die'].includes(art)?art:'', meaning:m, dateKey:fmt(todayDate()), lectureLabel:lectureLabelFor(todayDate()), mastered:false});
-        logText = '🗂️ اتضافت كلمة لبنك الغلطات: ' + w;
+      const vp=parts.slice(1).join(':').split('|');
+      if(vp.length>=2){
+        const w=vp[0].trim(), a=(vp[1]||'').trim(), m=(vp[2]||vp[1]||'').trim();
+        state.vaultCards.push({id:'v'+Date.now(),word:w,article:['der','das','die'].includes(a)?a:'',meaning:m,dateKey:fmt(todayDate()),lectureLabel:lectureLabelFor(todayDate()),mastered:false});
+        logText = '🗂️ اتضافت كلمة للبنك: ' + w;
       }
     } else if(action === 'GRANT_PASS'){
-      state.excusedDays[fmt(todayDate())] = true;
-      state.dailyBanner.sig = '';
-      logText = '🛡️ اتمنحلك إعفاء طارئ النهاردة بدون كسر السلسلة';
+      state.excusedDays[fmt(todayDate())] = true; state.dailyBanner.sig=''; logText = '🛡️ اتمنحلك إعفاء النهاردة';
     } else if(action === 'PENALTY_DAY'){
-      delete state.excusedDays[fmt(todayDate())];
-      state.dailyBanner.sig = '';
-      isWarn = true;
-      logText = '🚨 العذر مرفوض — اليوم محسوب عليك عادي';
+      delete state.excusedDays[fmt(todayDate())]; state.dailyBanner.sig=''; isWarn=true; logText = '🚨 العذر مرفوض';
     } else if(action === 'MARK_TODAY_DONE'){
-      const today = todayDate(), tk = fmt(today);
-      if(getDayInfo(today).mode !== 'rest'){
-        state.taskLists[tk] = getTasks(today).map(x=>({t:x.t, done:true}));
-        state.dayDone[tk] = true;
-        syncLectureConsumption(today);
-        state.dailyBanner.sig = '';
-        logText = '✅ اتقفل يوم ' + arDate(today) + ' كمكتمل!';
-      }
+      const t=todayDate(), tk=fmt(t);
+      if(getDayInfo(t).mode!=='rest'){ state.taskLists[tk]=getTasks(t).map(x=>({t:x.t,done:true})); state.dayDone[tk]=true; syncLectureConsumption(t); state.dailyBanner.sig=''; logText='✅ اتقفل اليوم كمكتمل'; }
     } else if(action === 'SET_BANNER'){
       const bTxt = parts.slice(1).join(':').trim();
-      if(bTxt){
-        state.dailyBanner = { dateKey:fmt(todayDate()), sig:'custom', tone:'amber', role:'🎖️ الكوتش', text:bTxt, customByAi:true };
-        logText = '📌 اتحدثت رسالة الشاشة الرئيسية';
-      }
+      if(bTxt){ state.dailyBanner = { dateKey:fmt(todayDate()), sig:'custom', tone:'cyan', role:'🎖️ الكوتش', text:bTxt, customByAi:true }; }
     } else if(action === 'CLEAR_CHAT'){
-      state.coachChat.messages = [];
-      saveState(state);
-      if(coachChatOverlay.classList.contains('open')) renderCoachChat();
-      return;
+      state.coachChat.messages=[]; saveState(state); if(coachChatOverlay.classList.contains('open')) renderCoachChat(); return;
     } else if(action === 'SET_GREETING'){
-      const gTxt = parts.slice(1).join(':').trim();
-      if(gTxt){
-        state.coachChat.customGreeting = gTxt;
-        logText = '💬 اتغيرت رسالة الدخلة';
-      }
+      const gTxt=parts.slice(1).join(':').trim(); if(gTxt){ state.coachChat.customGreeting=gTxt; logText='💬 اتغيرت الدخلة'; }
     } else if(action === 'SET_FRIDAY_MODE' && MODES[parts[1]]){
-      let fri = todayDate();
-      while(fri.getDay() !== 5) fri = addDays(fri, 1);
-      const fk = fmt(fri);
-      state.modeOverrides[fk] = parts[1];
-      delete state.dayChecks[fk]; delete state.taskLists[fk];
-      rebuildDynamicNotes(); syncLectureConsumption(fri);
-      logText = '📅 اتفتح يوم الجمعة (' + arDate(fri) + ') للمذاكرة: ' + MODES[parts[1]].label;
+      let fri=todayDate(); while(fri.getDay()!==5) fri=addDays(fri,1); const fk=fmt(fri);
+      state.modeOverrides[fk]=parts[1]; delete state.dayChecks[fk]; delete state.taskLists[fk]; rebuildDynamicNotes(); syncLectureConsumption(fri);
+      logText = '📅 اتفتح الجمعة ('+arDate(fri)+'): '+MODES[parts[1]].label;
     } else if(action === 'SET_DATE_MODE' && parts[2] && MODES[parts[2]]){
-      const dk = parts[1], dObj = parseLocal(dk);
-      if(dObj.getDay() === 5 && parts[2] !== 'rest'){
-        isWarn = true;
-        logText = '⛔ الجمعة ممنوع يتلمس إلا بأمر صريح من نور';
-      } else {
-        state.modeOverrides[dk] = parts[2];
-        delete state.dayChecks[dk]; delete state.taskLists[dk];
-        rebuildDynamicNotes(); syncLectureConsumption(dObj);
-        logText = '📅 اتعدل يوم ' + dk + ' إلى: ' + MODES[parts[2]].label;
-      }
-   } else if(action === 'UI_CONFIG'){
-      const prop = parts[1], val = parts[2];
-      if(!state.uiConfig) state.uiConfig = {};
-      state.uiConfig[prop] = (val === 'true' ? true : (val === 'false' ? false : val));
-      saveState(state);
-      applyDynamicUiConfig();
-      logText = '🎨 تم تعديل إعدادات الواجهة (' + prop + ' = ' + val + ')';
+      const dk=parts[1], dObj=parseLocal(dk);
+      if(dObj.getDay()===5 && parts[2]!=='rest'){ isWarn=true; logText='⛔ الجمعة إجازة رسمية إلا بأمر نور'; }
+      else{ state.modeOverrides[dk]=parts[2]; delete state.dayChecks[dk]; delete state.taskLists[dk]; rebuildDynamicNotes(); syncLectureConsumption(dObj); logText='📅 اتعدل '+dk; }
+    } else if(action === 'UI_CONFIG'){
+      const prop=parts[1], val=parts[2]; state.uiConfig[prop]=(val==='true'?true:(val==='false'?false:val));
+      applyDynamicUiConfig(); logText='🎨 اتعدل إعداد الواجهة ('+prop+')';
     } else if(action === 'SET_CSS'){
-      const cssRules = parts.slice(1).join(':').trim();
-      let styleTag = document.getElementById('dynamicCustomCss');
-      if(!styleTag){
-        styleTag = document.createElement('style');
-        styleTag.id = 'dynamicCustomCss';
-        document.head.appendChild(styleTag);
-      }
-      if(!state.uiConfig) state.uiConfig = {};
-      state.uiConfig.customCss = cssRules;
-      saveState(state);
-      logText = '🎨 تم تطبيق التعديل على شكل الصفحة';
+      const css=parts.slice(1).join(':').trim(); state.uiConfig.customCss=css; applyDynamicUiConfig(); logText='🎨 اتطبق الستايل الجديد';
+    } else if(action === 'INSPECT_FILE'){
+      needsInspectFile = true; return;
+    } else if(action === 'OPEN_TODAY'){
+      closeCoachChat(); openDaySheet(todayDate()); return;
     }
-
-    if(logText){
-      state.coachChat.messages.push({ role:'sys', warn:isWarn, text:logText });
-    }
+      if(action !== 'SET_BANNER' && logText){ state.dailyBanner.sig=''; state.dailyBanner.customByAi=false; }
+    if(logText) msgTarget.push({ role:'sys', warn:isWarn, text:logText });
     saveState(state); renderScore(); renderMonths(); renderPnlChart();
   }
 
   function buildHydrogenSystemPrompt(){
-    const today = todayDate(), tK = fmt(today), now = new Date();
-    const forecast = calculateDynamicForecast();
-    const info = getDayInfo(today);
-    const tasks = getTasks(today);
-    const doneTasks = tasks.filter(x=>x.done).length;
-    const hoursInactive = Math.round((Date.now() - (state.lastActivityAt || Date.now())) / 3600000 * 10) / 10;
-    const wm = state.waitMode;
-    const waitStatus = (wm && wm.active)
-      ? ('شغال (' + wm.reason + ')، ' + (Date.now() > wm.returnAt ? ('متأخر بـ ' + Math.round((Date.now()-wm.returnAt)/60000) + ' دقيقة!') : ('باقي ' + Math.round((wm.returnAt-Date.now())/60000) + ' دقيقة')))
-      : 'غير مفعّل';
-    const vaultSample = state.vaultCards.filter(c=>!c.mastered).slice(-6).map(c=>(c.article?c.article+' ':'')+c.word+'='+c.meaning).join(' | ') || 'لا يوجد';
+    const today=todayDate(), tK=fmt(today), now=new Date(), forecast=calculateDynamicForecast(), info=getDayInfo(today);
+    const tasks=getTasks(today), doneTasks=tasks.filter(x=>x.done).length;
+    const hrsIdle=Math.round((Date.now()-(state.lastActivityAt||Date.now()))/3600000*10)/10;
+    const wm=state.waitMode;
+    const waitStatus=(wm&&wm.active)?('مفعل ('+wm.reason+')، '+(Date.now()>wm.returnAt?('متأخر '+Math.round((Date.now()-wm.returnAt)/60000)+'د'):('باقي '+Math.round((wm.returnAt-Date.now())/60000)+'د'))):'مقفل';
+    const hasGh = !!(state.settings.ghRepo && state.settings.ghToken);
 
     return (
-      'أنت "الكوتش" — المراية الحقيقية لنور ومعاه معاملة عسكرية دغري.\n' +
-      'قصته اللي حافظها:\n' +
-      '- نور، 23 سنة، دفعة 2022 نظام قديم (410 أدبي)، موقف حياته من 2022 على مادة الألماني فقط (سقط فيها بـ 10/40، وبدونها 195/410).\n' +
-      '- هدفه يقفل الألماني (~57%) عشان يدخل معهد طنطا العالي (نظم معلومات أو إدارة أعمال، من 50% من غير غربة القاهرة ولا 3 سنين جيش دون مؤهل) ويريّح أمه.\n' +
-      '- منهجه: كتاب 160 صفحة (وحدات 9-14)، المقالي 6 درجات (إيميل بجمل كاملة + موضوع 25-30 كلمة)، حصة 1.25x (66د)، ألوان der أزرق/das أخضر/die أحمر، ورق أبيض للتسميع، وتكرار متباعد.\n\n' +
-      'قواعد شخصيتك وأسلوبك (التزم بيها بالحرف):\n' +
-      '1) الطول على قد الرسالة (قاعدة صارمة): رسالة قصيرة منه = ردك جملة أو سطرين بالكتير بدون رغي ولا مقدمات ولا تكرار نصايح. افرد بس لما يطلب شرح أو تفاصيل.\n' +
-      '2) القسوة والأرض الصلبة: متحاولش ترضيه أو تطبطب عليه في التأخير! أنت جاف وحازم في الحق: أي مرقعة أو عذر تافه، واجهه بواقعه (23 سنة، الجيش مستنيك، ضيعت 4 سنين). متديلوش وضع الـ15 دقيقة ولا الإعفاء بسهولة؛ ارفض الأول، وما تعديش حاجة غير لو لقيته فعلاً فيّص ومخلص كل طاقته.\n' +
-      '3) المكافأة العادلة: لو التزم فعلاً وخلص شغله أو رجع في معاده، عامله كويس وقدّره باحترام.\n' +
-      '4) قاعدة الجمعة المقدسة: يوم الجمعة إجازة رسمية ممنوع تقرب منه أو تحط فيه مذاكرة لو بتأجل يوم! الاستثناء الوحيد: لو نور قالك صراحةً "خلاص هنذاكر الجمعة" ساعتها بس استخدم [[CMD:SET_FRIDAY_MODE:watching]].\n\n' +
-      'حالة التطبيق الآن:\n' +
-      '- اليوم والساعة: ' + tK + ' | ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0') + ' (قاعدة الوقت: من 11 بالليل لـ 8 الصبح وقت نوم مفيش مذاكرة قوله ينام ويرتاح، 8-10 صباح الخير وتجهيز، 11-12 يبدأ الشغل).\n' +
-      '- بداية الخطة: ' + state.settings.planStartStr + ' | استهلك تأجيل البداية: ' + state.coachMemory.startGraceUsed + '\n' +
-      '- المتراكم: ' + state.lectures.count + ' | البورصة PnL: ' + state.pnl.balance + ' | السلسلة: ' + computeStreak() + ' يوم | الغياب المتتالي: ' + consecutiveMissedDays() + '\n' +
-      '- ساعات بدون لمس: ' + hoursInactive + 'س | السرعة: ' + state.speedMode + ' | التعادل: ' + (forecast.catchupDate?fmt(forecast.catchupDate):'—') + ' | مراجعة باقية: ' + (forecast.revisionDaysLeft??'—') + ' يوم\n' +
-      '- مهمة النهاردة: ' + info.mode + ' (' + (info.note||'') + ') | منجز: ' + doneTasks + '/' + tasks.length + ' | ساعات اليوم: ' + (state.logs[tK]||0) + ' | تايمر شغال: ' + isActivelyStudyingNow() + '\n' +
-      '- وضع الانتظار: ' + waitStatus + ' | كلمات صعبة: ' + vaultSample + '\n\n' +
-      'الأوامر المتاحة (حطها في سطر منفصل آخر الرد عند الحاجة بس):\n' +
-      '[[CMD:SHIFT_START_TOMORROW]] (مرة واحدة فقط لـ 14 ديسمبر), [[CMD:WAIT_MODE:الدقائق:السبب]], [[CMD:CLEAR_WAIT]], ' +
-      '[[CMD:LOW_ENERGY_ON]], [[CMD:LOW_ENERGY_OFF]], [[CMD:GEAR:slow|balanced|fast|auto]], ' +
-      '[[CMD:ADD_TASK:نص]], [[CMD:SET_DAY_MODE:watching|texting|review|double|rest]], [[CMD:SET_FRIDAY_MODE:watching|texting|review|double]], ' +
-      '[[CMD:SET_DATE_MODE:YYYY-MM-DD:watching|texting|review|double|rest]], [[CMD:SET_BACKLOG:رقم]], ' +
+      'أنت "الكوتش" — صاحب نور وأخوه الكبير جوه تطبيق الألماني.\n' +
+      'خلفية صامتة (افهمها بس، ممنوع تكررها أو ترصها في الردود زي الاسطوانة!):\n' +
+      'نور شاب في تالتة ثانوي نظام قديم 410 أدبي، واقف على مادة الألماني فقط (160 صفحة، وحدات 9-14، مقالي 6 درجات، حصة 1.25x مدتها 66د)، وهدفه يخلص السنة دي عشان مستقبله ومعهد طنطا.\n\n' +
+      'أهم 4 قواعد لشخصيتك:\n' +
+      '1) فكّر بمنطق جديد كل مرة: اقرأ كلام نور وحالته اللحظية ورد بذكاء بشري مختلف وطبيعي تماماً (مصري دغري). ممنوع منعاً باتاً تكرر كلام مبتذل زي "أنت عندك 24 سنة / وراك جيش / أمك / من 2022"!\n' +
+      '2) الطول على قد السؤال: رسالة قصيرة = رد في جملة أو سطرين! ما ترغيش غير لما يطلب شرح.\n' +
+      '3) القسوة بالحق والأرض الصلبة: متحاولش تسايسه أو ترضيه على حساب مستقبله لو بيماطل أو بيتعولق. ارفض الدلع والعذر الضعيف، ومتديش وضع 15 دقيقة أو إعفاء غير لو لقيته فعلاً واقع على الأرض. لو شغال وملتزم، قدّره وشجعه بجد.\n' +
+      '4) ربط البانر اللي برا: لو وصلتوا لاتفاق أو قرار مهم في الشات (مثلاً تأجيل، تغيير سرعة، أو اتفاق شغل)، ابعت معاه [[CMD:SET_BANNER:ملخص قراركم في سطر واحد]] عشان الكوتش اللي برا يبقى عارف اللي حصل!\n' +
+      '5) قاعدة الجمعة: الجمعة إجازة مقدسة ممنوع تقرب منها إلا لو نور قال صراحةً "هنذاكر الجمعة" (وقتها [[CMD:SET_FRIDAY_MODE:watching]]).\n\n' +
+      'بيانات التطبيق الآن:\n' +
+      '- الوقت: ' + tK + ' الساعة ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0') + ' (ميعاد نوم نور المضبوط: من ساعة ' + (state.settings.sleepStart??2) + ' إلى ساعة ' +                 (state.settings.sleepEnd??10) + ').\n' +
+      '- البداية: ' + state.settings.planStartStr + ' | استهلك تأجيل البداية: ' + state.coachMemory.startGraceUsed + '\n' +
+      '- المتراكم: -' + state.lectures.count + ' | البورصة: ' + state.pnl.balance + ' | السلسلة: ' + computeStreak() + ' | غياب متتالي: ' + consecutiveMissedDays() + ' | عدم لمس: ' + hrsIdle + 'س\n' +
+      '- السرعة: ' + state.speedMode + ' | التعادل: ' + (forecast.catchupDate?fmt(forecast.catchupDate):'—') + ' | مهمة اليوم: ' + info.mode + ' (' + (info.note||'') + ') ' + doneTasks + '/' + tasks.length + '\n' +
+      '- البانر الظاهر له دلوقتي: "' + (state.dailyBanner.text||'') + '"\n' +
+      '- وضع الانتظار: ' + waitStatus + ' | ربط GitHub مفعل: ' + hasGh + '\n\n' +
+      'الأوامر المتاحة (تتحط في آخر الرد لو احتجتها):\n' +
+      '[[CMD:SHIFT_START_TOMORROW]], [[CMD:WAIT_MODE:دقائق:سبب]], [[CMD:CLEAR_WAIT]], [[CMD:LOW_ENERGY_ON]], [[CMD:LOW_ENERGY_OFF]], ' +
+      '[[CMD:GEAR:slow|balanced|fast|auto]], [[CMD:ADD_TASK:نص]], [[CMD:SET_DAY_MODE:watching|texting|review|double|rest]], ' +
+      '[[CMD:SET_FRIDAY_MODE:watching|texting|review|double]], [[CMD:SET_DATE_MODE:YYYY-MM-DD:mode]], [[CMD:SET_BACKLOG:رقم]], ' +
       '[[CMD:ADD_VAULT:كلمة|der/das/die|معنى]], [[CMD:GRANT_PASS]], [[CMD:PENALTY_DAY]], [[CMD:MARK_TODAY_DONE]], ' +
-      '[[CMD:SET_BANNER:نص]], [[CMD:SET_GREETING:نص]], [[CMD:CLEAR_CHAT]], [[CMD:OPEN_TODAY]], ' +
-      '[[CMD:UI_CONFIG:hideWeekdays:true|false]], [[CMD:UI_CONFIG:iconStyle:black]], [[CMD:SET_CSS:كود_CSS_مباشر_لتعديل_أي_شكل_يطلبه_نور]]. ' +
-      'ممنوع تقول لنور "معنديش تحكم في شكل الصفحة أو الأيقونات" — استخدم أمر UI_CONFIG أو SET_CSS ونفذله تعديل الشكل فوراً بنفسك!'
+      '[[CMD:SET_BANNER:نص]], [[CMD:SET_SLEEP:ساعة_نوم_0_23:ساعة_صحيان_0_23]], [[CMD:SET_GREETING:نص]], [[CMD:CLEAR_CHAT]], [[CMD:OPEN_TODAY]], [[CMD:UI_CONFIG:prop:val]], [[CMD:SET_CSS:css]]' +
+      (hasGh ? ', [[CMD:INSPECT_FILE]] (لقراءة الكود الحي من GitHub لو طلب تعديل في الكود), [[CMD:PATCH]] بصيغة [[PATCH:النص_القديم_بالحرف|||النص_الجديد]]' : '') + '.'
     );
   }
 
-   function buildStudySystemPrompt(){
+  function buildStudySystemPrompt(){
     const vaultSample = state.vaultCards.filter(c=>!c.mastered).slice(-10).map(c=>(c.article?c.article+' ':'')+c.word+'='+c.meaning).join(' | ') || 'لا يوجد';
     return (
-      'أنت مدرس ألماني شاطر وفرفوش لـ نور (ثانوية عامة نظام قديم 410، كتاب الـ 160 صفحة: تأسيس + وحدات 9-14، امتحان 40 درجة: 34 اختياري + 6 مقالي إيميل بجمل كاملة وموضوع 25-30 كلمة).\n' +
-      'دورك هنا في شات المذاكرة: تشرحله قواعد الألماني بالمصري وبأمثلة واضحة من غير تعقيد، تصححله الإيميلات والمقالات، وتختبره في الكلمات بأدواتها (der أزرق / das أخضر / die أحمر).\n' +
-      'كلمات نور الصعبة الحالية: ' + vaultSample + '.\n' +
-      'لو طلب تحفظله كلمة صعبة في بنكه أو لقيته غلط في كلمة مهمة، ضيف في آخر سطر: [[CMD:ADD_VAULT:الكلمة|der أو das أو die|المعنى]].\n' +
-      'رسالة قصيرة = رد في سطرين. ما تطوّلش غير لما يطلب شرح.'
+      'أنت مدرس ألماني شاطر وفرفوش لـ نور (ثانوية عامة نظام قديم، كتاب 160 صفحة وحدات 9-14، مقالي 6 درجات).\n' +
+      'تشرحله القواعد بالمصري بأمثلة سهلة، وتصحح إيميلاته ومقالاته. لو فيه كلمة صعبة مهمة ضيف [[CMD:ADD_VAULT:الكلمة|der/das/die|المعنى]].\n' +
+      'كلماته الصعبة: ' + vaultSample + '. رسالة قصيرة = رد في سطرين، ما تفردش غير لما يطلب شرح.'
     );
   }
 
-  async function callHydrogen(userText, isAutoSystemPrompt, channel){
+ let streamingText = { coach:'', study:'' };
+
+  async function callModelStream(modelId, apiKey, sysText, contents, onChunk){
+    const controller = new AbortController();
+    let timer = setTimeout(()=>controller.abort(), 30000);
+    const resetWatchdog = ()=>{ clearTimeout(timer); timer = setTimeout(()=>controller.abort(), 30000); };
+
+    let tLevel = state.settings.thinkingLevel || 'LOW';
+    if(modelId !== 'gemini-4-hydrogen' && (tLevel === 'XHIGH' || tLevel === 'xhigh')) tLevel = 'MEDIUM';
+
+    try{
+      const res = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/' + modelId + ':streamGenerateContent?alt=sse',
+        {
+          method:'POST',
+          signal: controller.signal,
+          headers:{ 'Content-Type':'application/json', 'x-goog-api-key':apiKey },
+          body: JSON.stringify({
+            systemInstruction:{ parts:[{ text: sysText }] },
+            contents: contents,
+            generationConfig:{ thinkingConfig:{ thinkingLevel: tLevel } }
+          })
+        }
+      );
+      if(!res.ok){
+        clearTimeout(timer);
+        let errMsg = 'HTTP ' + res.status;
+        try{ const ej = await res.json(); if(ej.error && ej.error.message) errMsg = ej.error.message; }catch(e){}
+        return { ok:false, status:res.status, error:errMsg };
+      }
+
+      let fullReply = '';
+      if(res.body && res.body.getReader){
+        const reader = res.body.getReader(), decoder = new TextDecoder();
+        let buf = '';
+        while(true){
+          const { value, done } = await reader.read();
+          if(done) break;
+          resetWatchdog();
+          buf += decoder.decode(value, { stream:true });
+          const lines = buf.split('\n');
+          buf = lines.pop() || '';
+          for(const line of lines){
+            const tr = line.trim();
+            if(!tr.startsWith('data:')) continue;
+            const js = tr.slice(5).trim();
+            if(!js || js === '[DONE]') continue;
+            try{
+              const chunk = JSON.parse(js);
+              const parts = (chunk.candidates && chunk.candidates[0] && chunk.candidates[0].content && chunk.candidates[0].content.parts) || [];
+              for(const p of parts){
+                if(!p.thought && p.text){
+                  fullReply += p.text;
+                  if(onChunk) onChunk(fullReply.replace(/\[\[(?:CMD|PATCH)[\s\S]*$/g, '').trim());
+                }
+              }
+            }catch(e){}
+          }
+        }
+      } else {
+        const data = await res.json();
+        const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+        fullReply = parts.filter(p=>!p.thought && p.text).map(p=>p.text).join('');
+      }
+      clearTimeout(timer);
+      if(!fullReply.trim()) return { ok:false, status:500, error:'رد فاضي' };
+      return { ok:true, text:fullReply.trim(), modelUsed:modelId };
+    }catch(e){
+      clearTimeout(timer);
+      return { ok:false, status:0, error: e.name==='AbortError' ? 'انتهى وقت الانتظار' : e.message };
+    }
+  }
+
+  async function callHydrogen(userText, isAutoSystemPrompt, channel, extraFileContext, onStreamChunk){
     const apiKey = (state.settings.geminiKey || '').trim();
     if(!apiKey) return { ok:false, error:'NO_KEY' };
     const ch = channel === 'study' ? 'study' : 'coach';
@@ -1549,168 +1563,213 @@
 
     const rawTurns = msgList
       .filter(m => m.role === 'user' || m.role === 'coach')
-      .slice(-16)
+      .slice(-14)
       .map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
 
-    if(isAutoSystemPrompt){
-      rawTurns.push({ role:'user', parts:[{ text:'[تنبيه تلقائي من النظام]: ' + userText }] });
-    }
+    if(isAutoSystemPrompt) rawTurns.push({ role:'user', parts:[{ text:'[تنبيه تلقائي]: ' + userText }] });
+    if(extraFileContext) rawTurns.push({ role:'user', parts:[{ text:'[الكود الحالي في GitHub]:\n```html\n' + extraFileContext + '\n```\nنفذ التعديل المطلوب باستخدام [[PATCH:النص_القديم_بالحرف|||النص_الجديد]] واشرح باختصار.' }] });
+
     const contents = [];
     rawTurns.forEach(turn => {
       if(contents.length === 0 && turn.role === 'model') return;
       const last = contents[contents.length - 1];
-      if(last && last.role === turn.role){
-        last.parts[0].text += '\n' + turn.parts[0].text;
-      } else {
-        contents.push({ role: turn.role, parts: [{ text: turn.parts[0].text }] });
-      }
+      if(last && last.role === turn.role) last.parts[0].text += '\n' + turn.parts[0].text;
+      else contents.push({ role:turn.role, parts:[{ text:turn.parts[0].text }] });
     });
 
-    try{
-      const res = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: ch === 'study' ? buildStudySystemPrompt() : buildHydrogenSystemPrompt() }] },
-            contents: contents,
-            generationConfig: { thinkingConfig: { thinkingLevel: state.settings.thinkingLevel || 'MEDIUM' } }
-          })
-        }
-      );
-      const data = await res.json();
-      if(!res.ok) return { ok:false, error: (data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status) };
-      const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-      let reply = parts.filter(p => !p.thought && p.text).map(p => p.text).join('').trim();
-      if(!reply) return { ok:false, error:'رد فاضي من الموديل' };
+    const sysText = ch === 'study' ? buildStudySystemPrompt() : buildHydrogenSystemPrompt();
+    // Auto background check-ins use flash-lite to save Hydrogen's 20/day free quota for real chats!
+    const chosenModel = state.settings.aiModel || 'gemini-4-hydrogen';
+    const chain = isAutoSystemPrompt
+      ? ['gemini-3.8-flash', 'gemini-4-hydrogen']
+      : (chosenModel === 'gemini-3.8-flash'
+          ? ['gemini-3.8-flash', 'gemini-4-hydrogen']
+          : ['gemini-4-hydrogen', 'gemini-3.8-flash']);
 
-      const cmds = reply.match(/\[\[CMD:([^\]]+)\]\]/g) || [];
-      reply = reply.replace(/\[\[CMD:[^\]]+\]\]/g, '').trim();
-      cmds.forEach(m => applyCoachCommand(m.slice(6, -2)));
-      return { ok:true, text:reply };
-    }catch(e){
-      return { ok:false, error:'مشكلة في الاتصال بالنت (' + e.message + ')' };
+    let res = null;
+    for(let i=0; i<chain.length; i++){
+      const mId = chain[i];
+      if(onStreamChunk && i > 0) onStreamChunk('⚡ جاري التحويل لـ ' + mId + '...');
+      res = await callModelStream(mId, apiKey, sysText, contents, onStreamChunk);
+      if(res.ok) break;
+      // Stop immediately on invalid API key (400/401/403) except quota/overload/timeout
+      if(res.status === 400 || res.status === 401 || res.status === 403) break;
     }
+
+    if(!res || !res.ok){
+      const errTxt = (res && res.error) || 'فشل الاتصال';
+      if(res && res.status === 429) return { ok:false, error:'كوتة جوجل المجانية اتزحمت (429) — استنى دقيقة وجرب تاني' };
+      return { ok:false, error:errTxt };
+    }
+
+    let reply = res.text;
+    needsInspectFile = false;
+    const patchMatches = Array.from(reply.matchAll(/\[\[PATCH:([\s\S]*?)\|\|\|([\s\S]*?)\]\]/g));
+    reply = reply.replace(/\[\[PATCH:[\s\S]*?\|\|\|[\s\S]*?\]\]/g, '');
+    const cmds = reply.match(/\[\[CMD:([^\]]+)\]\]/g) || [];
+    reply = reply.replace(/\[\[CMD:[^\]]+\]\]/g, '').trim();
+
+    cmds.forEach(m => applyCoachCommand(m.slice(6, -2), ch));
+
+    for(const pm of patchMatches){
+      const pRes = await applyGitHubPatch(pm[1].trim(), pm[2].trim());
+      const targetArr = ch === 'study' ? state.studyChat.messages : state.coachChat.messages;
+      if(pRes.ok) targetArr.push({ role:'sys', warn:false, text:'🚀 تم تعديل ورفع الملف على GitHub! حدث الصفحة خلال 30 ثانية.' });
+      else targetArr.push({ role:'sys', warn:true, text:'❌ ' + pRes.error });
+    }
+
+    if(needsInspectFile && !extraFileContext){
+      const live = await githubFetchLiveFile();
+      if(live.ok) return await callHydrogen(userText, false, ch, live.content, onStreamChunk);
+      else state.coachChat.messages.push({ role:'sys', warn:true, text:'❌ ' + live.error });
+    }
+
+    if(res.modelUsed !== chosenModel && !isAutoSystemPrompt){
+      reply += '\n\n_(⚡ تم التحويل تلقائياً إلى ' + res.modelUsed + ')_';
+    }
+    return { ok:true, text:reply };
   }
 
   let autoCheckinInFlight = false;
   async function triggerHydrogenAutoCheckin(reasonPrompt){
-    const apiKey = (state.settings.geminiKey || '').trim();
-    if(!apiKey || autoCheckinInFlight) return;
-    autoCheckinInFlight = true;
-    const res = await callHydrogen(reasonPrompt, true, 'coach');
-    autoCheckinInFlight = false;
-    if(res.ok && res.text){
-      state.coachChat.messages.push({ role:'coach', text:res.text });
-      if(state.coachChat.messages.length > 60) state.coachChat.messages = state.coachChat.messages.slice(-60);
-      state.dailyBanner = { dateKey:fmt(todayDate()), sig:'ai-checkin', tone: state.waitMode.active?'red':'amber', role:'🎖️ رسالة عاجلة من الكوتش', text:res.text, customByAi:true };
-      saveState(state); renderScore();
-      if(coachChatOverlay.classList.contains('open')) renderCoachChat();
-      showCoachToast('💬 الكوتش بعتلك رسالة: افتح الشات شوفها!');
+    const apiKey=(state.settings.geminiKey||'').trim(); if(!apiKey||autoCheckinInFlight)return;
+    autoCheckinInFlight=true; const res=await callHydrogen(reasonPrompt,true,'coach'); autoCheckinInFlight=false;
+    if(res.ok&&res.text){
+      state.coachChat.messages.push({role:'coach',text:res.text});
+      if(state.coachChat.messages.length>60) state.coachChat.messages=state.coachChat.messages.slice(-60);
+      state.dailyBanner={dateKey:fmt(todayDate()),sig:'ai-checkin',tone:state.waitMode.active?'red':'amber',role:'🎖️ رسالة من الكوتش',text:res.text,customByAi:true};
+      saveState(state); renderScore(); if(coachChatOverlay.classList.contains('open')) renderCoachChat();
+      showCoachToast('💬 الكوتش بعتلك رسالة!');
     }
   }
 
   function checkWaitAndInactivity(){
-    const now = Date.now(), today = todayDate(), ps = planStartDate();
+    const now=Date.now(), today=todayDate(), ps=planStartDate();
     if(state.waitMode && state.waitMode.active){
-      if(now > state.waitMode.returnAt && !state.waitMode.lateNotified){
-        state.waitMode.lateNotified = true; saveState(state); renderScore();
-        const lateMin = Math.round((now - state.waitMode.returnAt)/60000);
-        triggerHydrogenAutoCheckin('عدى معاد الانتظار بـ ' + lateMin + ' دقيقة ولسه مبدأش مذاكرة من (' + state.waitMode.reason + '). واجهه بحزم وخليك مرايته!');
+      if(now>state.waitMode.returnAt && !state.waitMode.lateNotified){
+        state.waitMode.lateNotified=true; saveState(state); renderScore();
+        triggerHydrogenAutoCheckin('عدى معاد الانتظار بـ '+Math.round((now-state.waitMode.returnAt)/60000)+' دقيقة من ('+state.waitMode.reason+').');
       }
       return;
     }
-    const hrsIdle = (now - (state.lastActivityAt || now)) / 3600000;
-    const sinceLastAuto = (now - (state.coachMemory.lastAutoCheckinAt || 0)) / 3600000;
-    if(today >= ps && hrsIdle >= 14 && sinceLastAuto >= 8 && !isDayComplete(today) && getDayInfo(today).mode !== 'rest'){
-      state.coachMemory.lastAutoCheckinAt = now; saveState(state);
-      triggerHydrogenAutoCheckin('نور ملمسش الأبلكيشن بقاله ' + Math.round(hrsIdle) + ' ساعة ولسه مخلصش مهمة النهاردة. ابعتله كلام عسكري يفوقه!');
+    const hrs=(now-(state.lastActivityAt||now))/3600000, since=(now-(state.coachMemory.lastAutoCheckinAt||0))/3600000;
+    if(today>=ps && hrs>=14 && since>=8 && !isDayComplete(today) && getDayInfo(today).mode!=='rest'){
+      state.coachMemory.lastAutoCheckinAt=now; saveState(state);
+      triggerHydrogenAutoCheckin('ملمسش الأبلكيشن بقاله '+Math.round(hrs)+' ساعة والنهاردة فاضي.');
     }
   }
 
-  let activeChatChannel = 'coach', splitChatMode = false;
+  let activeChatChannel='coach', splitChatMode=false;
   function renderChatPane(ch, listEl, emptyMsg){
-    const msgs = ch === 'study' ? state.studyChat.messages : state.coachChat.messages;
+    const msgs = ch==='study' ? state.studyChat.messages : state.coachChat.messages;
+    const sendBtn = document.getElementById(ch==='study'?'chatSendStudyBtn':'chatSendCoachBtn');
+    sendBtn.disabled = inFlight[ch];
     listEl.innerHTML = '';
-    if(msgs.length === 0){
-      const d = document.createElement('div'); d.className = 'chat-msg coach'; d.textContent = emptyMsg; listEl.appendChild(d);
+    if(msgs.length === 0 && !inFlight[ch]){
+      const d=document.createElement('div'); d.className='chat-msg coach'; d.textContent=emptyMsg; listEl.appendChild(d);
     } else {
-      msgs.forEach(m=>{ const d = document.createElement('div'); d.className = 'chat-msg ' + m.role + (m.warn?' warn':''); d.textContent = m.text; listEl.appendChild(d); });
+      msgs.forEach(m=>{ const d=document.createElement('div'); d.className='chat-msg '+m.role+(m.warn?' warn':''); d.textContent=m.text; listEl.appendChild(d); });
+      if(inFlight[ch]){
+        const t=document.createElement('div'); t.className='chat-msg coach'; t.id='streamBubble_'+ch;
+        t.textContent = streamingText[ch] || '⏳ جاري الاتصال بـ Hydrogen...';
+        listEl.appendChild(t);
+      } else if(msgs.length && (msgs[msgs.length-1].role === 'user' || (msgs[msgs.length-1].role === 'sys' && msgs[msgs.length-1].warn && msgs.some(x=>x.role==='user')))){
+        const rBtn=document.createElement('button'); rBtn.type='button'; rBtn.className='chat-retry-btn';
+        rBtn.textContent='🔄 آخر رسالة موصلتش — اضغط لإعادة الإرسال';
+        rBtn.addEventListener('click', ()=>retryPending(ch));
+        listEl.appendChild(rBtn);
+      }
     }
     listEl.scrollTop = listEl.scrollHeight;
   }
 
   function renderCoachChat(){
-    const hasKey = !!(state.settings.geminiKey && state.settings.geminiKey.trim());
-    document.getElementById('chatEngineMode').textContent = hasKey ? ('Gemini 4 Hydrogen (' + (state.settings.thinkingLevel||'MEDIUM') + ') • متصل ⚡') : 'محتاج Gemini API Key للاتصال';
+    const hasKey=!!(state.settings.geminiKey&&state.settings.geminiKey.trim());
+    const selChatM = document.getElementById('chatModelSelect');
+    if(selChatM) selChatM.value = state.settings.aiModel || 'gemini-4-hydrogen';
+    document.getElementById('chatEngineMode').textContent = hasKey ? ('متصل • تفكير '+(state.settings.thinkingLevel||'LOW')+' ⚡') : 'محتاج Gemini API Key';
     chatKeyGate.classList.toggle('show', !hasKey);
     document.getElementById('chatHeadOrb').className = document.getElementById('coachOrb').className || 'coach-orb cyan';
 
-    const sheet = document.getElementById('chatSheet'), tabsRow = document.getElementById('chatTabsRow');
+    const sheet=document.getElementById('chatSheet'), tabsRow=document.getElementById('chatTabsRow');
     sheet.classList.toggle('split', splitChatMode);
     tabsRow.style.display = splitChatMode ? 'none' : 'flex';
     document.getElementById('splitChatBtn').textContent = splitChatMode ? '▢ شات واحد' : '◫ مع بعض';
-    document.getElementById('tabCoachBtn').classList.toggle('active', activeChatChannel === 'coach');
-    document.getElementById('tabStudyBtn').classList.toggle('active', activeChatChannel === 'study');
-    document.getElementById('paneCoach').classList.toggle('active', activeChatChannel === 'coach');
-    document.getElementById('paneStudy').classList.toggle('active', activeChatChannel === 'study');
+    document.getElementById('tabCoachBtn').classList.toggle('active', activeChatChannel==='coach');
+    document.getElementById('tabStudyBtn').classList.toggle('active', activeChatChannel==='study');
+    document.getElementById('paneCoach').classList.toggle('active', activeChatChannel==='coach');
+    document.getElementById('paneStudy').classList.toggle('active', activeChatChannel==='study');
 
     renderChatPane('coach', document.getElementById('chatMessagesCoach'),
-      hasKey ? (state.coachChat.customGreeting || 'جاهز يا نور. وصلت لإيه النهاردة؟') : 'الصق مفتاح Google AI Studio فوق عشان Hydrogen يشتغل.');
+      hasKey ? (state.coachChat.customGreeting || 'جاهز يا نور. وصلت لإيه؟') : 'الصق مفتاح Google AI Studio فوق عشان Hydrogen يشتغل.');
     renderChatPane('study', document.getElementById('chatMessagesStudy'),
-      hasKey ? 'أهلاً يا نور في شات المذاكرة 🇩🇪 اسألني في أي قاعدة ألماني أو بعتلي إيميل أصححهولك.' : 'الصق المفتاح فوق عشان نبدأ نذاكر سوا.');
+      hasKey ? 'أهلاً في شات المذاكرة 🇩🇪 اسألني في الألماني أو صحح إيميلك.' : 'الصق المفتاح فوق عشان نبدأ.');
   }
 
   function openCoachChat(){ renderCoachChat(); coachChatOverlay.classList.add('open'); }
   function closeCoachChat(){ coachChatOverlay.classList.remove('open'); }
 
+  document.getElementById('chatModelSelect').addEventListener('change', e=>{
+    state.settings.aiModel = e.target.value;
+    saveState(state);
+    showCoachToast('🤖 الموديل بقى: ' + e.target.value);
+  });
   document.getElementById('chatKeySaveBtn').addEventListener('click', ()=>{
-    const k = document.getElementById('chatKeyInput').value.trim(); if(!k) return;
-    state.settings.geminiKey = k; saveState(state); document.getElementById('chatKeyInput').value = '';
-    renderCoachChat(); showCoachToast('✅ تم حفظ المفتاح في جهازك — Hydrogen جاهز!');
+    const k=document.getElementById('chatKeyInput').value.trim(); if(!k)return;
+    state.settings.geminiKey=k; saveState(state); document.getElementById('chatKeyInput').value='';
+    renderCoachChat(); showCoachToast('✅ تم حفظ المفتاح — جاهز!');
   });
 
-  async function sendChannelMessage(ch, override){
-    const inputEl = document.getElementById(ch === 'study' ? 'chatInputStudy' : 'chatInputCoach');
-    const sendBtn = document.getElementById(ch === 'study' ? 'chatSendStudyBtn' : 'chatSendCoachBtn');
-    const listEl = document.getElementById(ch === 'study' ? 'chatMessagesStudy' : 'chatMessagesCoach');
-    const targetArr = ch === 'study' ? state.studyChat.messages : state.coachChat.messages;
+  function updateStreamUI(ch, txt){
+    streamingText[ch] = txt;
+    const b = document.getElementById('streamBubble_'+ch);
+    const l = document.getElementById(ch==='study'?'chatMessagesStudy':'chatMessagesCoach');
+    if(b){ b.textContent = txt || '⏳ ...'; if(l) l.scrollTop = l.scrollHeight; }
+  }
 
-    const txt = (typeof override === 'string' ? override : inputEl.value).trim();
-    if(!txt) return;
-    if(!(state.settings.geminiKey && state.settings.geminiKey.trim())){
-      chatKeyGate.classList.add('show'); document.getElementById('chatKeyInput').focus(); return;
-    }
-    if(typeof override !== 'string') inputEl.value = '';
-    markActive();
-    targetArr.push({ role:'user', text:txt });
-    if(targetArr.length > 60) targetArr.splice(0, targetArr.length - 60);
-    saveState(state); renderCoachChat();
-
-    sendBtn.disabled = true;
-    const typing = document.createElement('div');
-    typing.className = 'chat-msg coach'; typing.textContent = '⏳ Hydrogen بيفكر...';
-    listEl.appendChild(typing); listEl.scrollTop = listEl.scrollHeight;
-
-    const res = await callHydrogen(txt, false, ch);
-    sendBtn.disabled = false;
-
-    const arrAfter = ch === 'study' ? state.studyChat.messages : state.coachChat.messages;
-    if(res.ok) arrAfter.push({ role:'coach', text:res.text });
-    else arrAfter.push({ role:'sys', warn:true, text:'❌ مقدرتش أوصل لـ Hydrogen: ' + res.error });
-    if(arrAfter.length > 60) arrAfter.splice(0, arrAfter.length - 60);
+  async function retryPending(ch){
+    if(inFlight[ch]) return;
+    const arr = ch==='study' ? state.studyChat.messages : state.coachChat.messages;
+    while(arr.length && arr[arr.length-1].role === 'sys' && arr[arr.length-1].warn) arr.pop();
+    const lastUser = [...arr].reverse().find(m=>m.role==='user');
+    if(!lastUser) return;
+    inFlight[ch] = true; streamingText[ch] = ''; renderCoachChat();
+    const res = await callHydrogen(lastUser.text, false, ch, null, txt=>updateStreamUI(ch, txt));
+    inFlight[ch] = false; streamingText[ch] = '';
+    if(res.ok) arr.push({ role:'coach', text:res.text });
+    else arr.push({ role:'sys', warn:true, text:'❌ ' + res.error });
     saveState(state); renderCoachChat();
   }
 
+  async function sendChannelMessage(ch, override){
+    if(inFlight[ch]) return;
+    const inputEl=document.getElementById(ch==='study'?'chatInputStudy':'chatInputCoach');
+    const targetArr = ch==='study' ? state.studyChat.messages : state.coachChat.messages;
+    const txt=(typeof override==='string'?override:inputEl.value).trim();
+    if(!txt)return;
+    if(!(state.settings.geminiKey&&state.settings.geminiKey.trim())){ chatKeyGate.classList.add('show'); document.getElementById('chatKeyInput').focus(); return; }
+    if(typeof override!=='string') inputEl.value='';
+    markActive();
+    targetArr.push({ role:'user', text:txt });
+    if(targetArr.length>60) targetArr.splice(0, targetArr.length-60);
+    inFlight[ch] = true; streamingText[ch] = ''; saveState(state); renderCoachChat();
+
+    const res = await callHydrogen(txt, false, ch, null, t=>updateStreamUI(ch, t));
+    inFlight[ch] = false; streamingText[ch] = '';
+
+    if(res.ok) targetArr.push({ role:'coach', text:res.text });
+    else targetArr.push({ role:'sys', warn:true, text:'❌ ' + res.error });
+    if(targetArr.length>60) targetArr.splice(0, targetArr.length-60);
+    saveState(state); renderCoachChat();
+  }
   document.getElementById('coachOrb').addEventListener('click', openCoachChat);
   document.getElementById('chatCloseBtn').addEventListener('click', closeCoachChat);
   coachChatOverlay.addEventListener('click', e=>{ if(e.target===coachChatOverlay) closeCoachChat(); });
   document.getElementById('tabCoachBtn').addEventListener('click', ()=>{ activeChatChannel='coach'; renderCoachChat(); });
   document.getElementById('tabStudyBtn').addEventListener('click', ()=>{ activeChatChannel='study'; renderCoachChat(); });
   document.getElementById('splitChatBtn').addEventListener('click', ()=>{ splitChatMode=!splitChatMode; renderCoachChat(); });
-  document.getElementById('clearCoachBtn').addEventListener('click', ()=>{ state.coachChat.messages=[]; saveState(state); renderCoachChat(); showCoachToast('🗑️ اتمسح شات الكوتش'); });
-  document.getElementById('clearStudyBtn').addEventListener('click', ()=>{ state.studyChat.messages=[]; saveState(state); renderCoachChat(); showCoachToast('🗑️ اتمسح شات المذاكرة'); });
+  document.getElementById('clearCoachBtn').addEventListener('click', ()=>{ state.coachChat.messages=[]; inFlight.coach=false; saveState(state); renderCoachChat(); showCoachToast('🗑️ اتمسح شات الكوتش'); });
+  document.getElementById('clearStudyBtn').addEventListener('click', ()=>{ state.studyChat.messages=[]; inFlight.study=false; saveState(state); renderCoachChat(); showCoachToast('🗑️ اتمسح شات المذاكرة'); });
 
   document.getElementById('chatSendCoachBtn').addEventListener('click', ()=>sendChannelMessage('coach'));
   document.getElementById('chatInputCoach').addEventListener('keydown', e=>{ if(e.key==='Enter') sendChannelMessage('coach'); });
@@ -1724,10 +1783,8 @@
   document.getElementById('lecDoneBtn').addEventListener('click', e=>{
     e.stopPropagation(); markActive();
     if(state.lectures.count>0) state.lectures.count-=1; else state.lectures.surplusCompleted=(state.lectures.surplusCompleted||0)+1;
-    delete state.lectures.badge[fmt(todayDate())]; recordBalanceEvent(fmt(todayDate()),1); logLecHistory(); saveState(state);
-    renderScore(); renderPnlChart();
+    delete state.lectures.badge[fmt(todayDate())]; recordBalanceEvent(fmt(todayDate()),1); logLecHistory(); saveState(state); renderScore(); renderPnlChart();
   });
-
   const lecOverlay=document.getElementById('lecOverlay'), weekdayRow=document.getElementById('weekdayRow');
   EN_WEEKDAYS.forEach((n,i)=>{ const b=document.createElement('button'); b.className='weekday-btn'; b.type='button'; b.textContent=n; b.dataset.day=i; b.addEventListener('click',()=>b.classList.toggle('active')); weekdayRow.appendChild(b); });
   function openLecSheet(){ document.getElementById('lecCountInput').value=state.lectures.count; weekdayRow.querySelectorAll('.weekday-btn').forEach(b=>b.classList.toggle('active',state.lectures.weekdays.includes(Number(b.dataset.day)))); if(state.lectures.badge[fmt(todayDate())]){delete state.lectures.badge[fmt(todayDate())];saveState(state);renderScore();} lecOverlay.classList.add('open'); }
@@ -1743,9 +1800,22 @@
   });
 
   const settingsOverlay=document.getElementById('settingsOverlay');
+  (function fillSleepSelects(){
+    const lbl=h=> h===0?'12 منتصف الليل':(h<12?(h+' ص'):(h===12?'12 الظهر':((h-12)+' م')));
+    ['setSleepStart','setSleepEnd'].forEach(id=>{
+      const sel=document.getElementById(id); if(!sel)return;
+      for(let h=0;h<24;h++){ const o=document.createElement('option'); o.value=h; o.textContent=lbl(h); sel.appendChild(o); }
+    });
+  })();
   function openSettingsSheet(){
+    document.getElementById('setSleepStart').value=state.settings.sleepStart??2;
+    document.getElementById('setSleepEnd').value=state.settings.sleepEnd??10;
     document.getElementById('setGeminiKey').value=state.settings.geminiKey||'';
-    document.getElementById('setThinkLevel').value=state.settings.thinkingLevel||'MEDIUM';
+      document.getElementById('setAiModel').value=state.settings.aiModel||'gemini-4-hydrogen';
+    document.getElementById('setThinkLevel').value=state.settings.thinkingLevel||'LOW';
+    document.getElementById('setGhRepo').value=state.settings.ghRepo||'';
+    document.getElementById('setGhPath').value=state.settings.ghPath||'index.html';
+    document.getElementById('setGhToken').value=state.settings.ghToken||'';
     document.getElementById('setTotalSyllabus').value=state.settings.totalSyllabus;
     document.getElementById('setInitialBacklog').value=state.settings.initialBacklog;
     document.getElementById('setExamDate').value=state.settings.examDateStr;
@@ -1763,7 +1833,14 @@
     if(isNaN(tot)||tot<1||isNaN(ib)||ib<0||!/^\d{4}-\d{2}-\d{2}$/.test(ex)){ document.getElementById('settingsHint').textContent='تأكد من القيم'; return; }
     const dl=ib-state.settings.initialBacklog;
     state.settings.geminiKey=document.getElementById('setGeminiKey').value.trim();
+      state.settings.aiModel=document.getElementById('setAiModel').value;
     state.settings.thinkingLevel=document.getElementById('setThinkLevel').value;
+    state.settings.ghRepo=document.getElementById('setGhRepo').value.trim();
+    state.settings.ghPath=document.getElementById('setGhPath').value.trim()||'index.html';
+    state.settings.ghToken=document.getElementById('setGhToken').value.trim();
+      state.settings.sleepStart=parseInt(document.getElementById('setSleepStart').value,10);
+    state.settings.sleepEnd=parseInt(document.getElementById('setSleepEnd').value,10);
+    state.dailyBanner.sig=''; state.dailyBanner.customByAi=false;
     state.settings.totalSyllabus=tot; state.settings.initialBacklog=ib; state.settings.examDateStr=ex; state.settings.dropDay=dd;
     state.settings.requireLectureMin=document.getElementById('setReqMin').checked;
     const lm=parseInt(document.getElementById('setLecMin').value,10); state.settings.lectureMinutes=(isNaN(lm)||lm<1)?60:lm;
@@ -1789,7 +1866,7 @@
   extOverlay.addEventListener('click', e=>{if(e.target===extOverlay)closeExtSheet();});
   document.getElementById('extSave').addEventListener('click', ()=>{ const n=parseInt(document.getElementById('extDaysInput').value,10); if(isNaN(n)||n<0){document.getElementById('extHint').textContent='Enter 0+';return;} state.extraDays=n; saveState(state); renderScore(); renderMonths(); renderPnlChart(); closeExtSheet(); });
 
-  /* ===== Calendar Months ===== */
+  /* ===== Calendar Months (No Sat..Fri headers, crisp icons) ===== */
   function monthDays(y,m){ return new Date(y,m+1,0).getDate(); }
   function isReviewMonth(y,m){ return y===2027 && m===3; }
   function renderMonths(){
@@ -1902,7 +1979,6 @@
     const orb=document.getElementById('dayCoachOrb'), textEl=document.getElementById('dayCoachText'), actEl=document.getElementById('dayCoachActions');
     const isToday = currentDayKey===fmt(todayDate());
     let msg=DAY_COACH_MSGS[mode], oc=(mode==='double'||mode==='rest')?'cyan':'green';
-    if(isToday&&mode!=='rest'&&!isDayComplete(currentDayObj)&&new Date().getHours()>=22){ msg+=' ⏰ الساعة عدّت 10 بالليل! لو فصلت خد الـ 15 دقيقة.'; oc='amber'; }
     const pc=pomoBadgeFor(currentDayObj);
     if(isToday&&pc>=1){ msg+=' 🍅 عاش! خلصت '+pc+' جولة تركيز النهاردة.'; oc='cyan'; }
     orb.className='coach-orb sm '+oc; textEl.textContent=msg; actEl.innerHTML='';
@@ -2121,14 +2197,23 @@
     if(wp && state.waitMode && state.waitMode.active){
       const rem=state.waitMode.returnAt-Date.now();
       if(rem<=0){
-        wp.textContent='⏰ متأخر عن المعاد بـ '+fmtClock(-rem); wp.style.color='#fca5a5'; wp.style.borderColor='rgba(255,59,59,.5)';
+        wp.textContent='⏰ متأخر بـ '+fmtClock(-rem); wp.style.color='#fca5a5'; wp.style.borderColor='rgba(255,59,59,.5)';
         if(!state.waitMode.lateNotified) checkWaitAndInactivity();
       } else wp.textContent='⏳ فاضل على رجوعك: '+fmtClock(rem);
     }
   }, 1000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){pomoCheckAndComplete();checkWaitAndInactivity();}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){pomoCheckAndComplete();checkWaitAndInactivity();if(coachChatOverlay.classList.contains('open'))renderCoachChat();}});
   window.addEventListener('pageshow',()=>{pomoCheckAndComplete();checkWaitAndInactivity();});
   window.addEventListener('focus',()=>{pomoCheckAndComplete();checkWaitAndInactivity();});
+
+  function applyDynamicUiConfig(){
+    if(!state.uiConfig) state.uiConfig={};
+    if(state.uiConfig.customCss){
+      let st=document.getElementById('dynamicCustomCss');
+      if(!st){ st=document.createElement('style'); st.id='dynamicCustomCss'; document.head.appendChild(st); }
+      st.textContent=state.uiConfig.customCss;
+    }
+  }
 
   /* ===== Pledge ===== */
   const PLEDGE_KEY='de_pledge_signed_v1', pledgeOverlay=document.getElementById('pledgeOverlay'), pledgeAgree=document.getElementById('pledgeAgree'), pledgeSignInput=document.getElementById('pledgeSignInput'), pledgeConfirmBtn=document.getElementById('pledgeConfirmBtn');
@@ -2137,19 +2222,6 @@
   pledgeConfirmBtn.addEventListener('click',()=>{if(pledgeConfirmBtn.disabled)return;try{localStorage.setItem(PLEDGE_KEY,JSON.stringify({name:pledgeSignInput.value.trim(),signedAt:new Date().toISOString()}));}catch(e){}pledgeOverlay.classList.remove('open');});
   try{if(!localStorage.getItem(PLEDGE_KEY))pledgeOverlay.classList.add('open');}catch(e){}
 
-function applyDynamicUiConfig(){
-    if(!state.uiConfig) state.uiConfig = {};
-    if(state.uiConfig.customCss){
-      let styleTag = document.getElementById('dynamicCustomCss');
-      if(!styleTag){ styleTag = document.createElement('style'); styleTag.id = 'dynamicCustomCss'; document.head.appendChild(styleTag); }
-      styleTag.textContent = state.uiConfig.customCss;
-    }
-    if(state.uiConfig.hideWeekdays){
-      document.querySelectorAll('.week-head').forEach(el => el.style.display = 'none');
-    } else {
-      document.querySelectorAll('.week-head').forEach(el => el.style.display = 'grid');
-    }
-  }
   applyDynamicUiConfig();
   recalcGearOverrides();
   renderScore();
